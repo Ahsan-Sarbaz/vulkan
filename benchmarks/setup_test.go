@@ -7,7 +7,7 @@ import (
 	"os"
 	"runtime"
 
-	vk "github.com/Ahsan-Sarbaz/vulkan"
+	vk "sarbaz.dev/vulkan"
 	"github.com/ebitengine/purego"
 )
 

@@ -33,7 +33,7 @@ import (
 	"testing"
 	"unsafe"
 
-	vk "github.com/Ahsan-Sarbaz/vulkan"
+	vk "sarbaz.dev/vulkan"
 	govk "github.com/bbredesen/go-vk"
 	"github.com/ebitengine/purego"
 	gk "github.com/goki/vulkan"

@@ -171,7 +171,7 @@ func commandLevel(f vkFn) string {
 func (e *emitter) emitCommands(fns []vkFn) []byte {
 	var b bytes.Buffer
 	header(&b, e.pkg)
-	b.WriteString("import (\n\t\"runtime\"\n\t\"unsafe\"\n\n\t\"github.com/Ahsan-Sarbaz/vulkan/internal/ccall\"\n)\n\nvar _ unsafe.Pointer\n\n")
+	b.WriteString("import (\n\t\"runtime\"\n\t\"unsafe\"\n\n\t\"sarbaz.dev/vulkan/internal/ccall\"\n)\n\nvar _ unsafe.Pointer\n\n")
 	for _, f := range fns {
 		fmt.Fprintf(&b, "// %s is %s, from %s.\n", f.GoName, f.CName, f.Origin)
 		// Not inlined: each inlined copy would add its own ccall.Frame to the caller.

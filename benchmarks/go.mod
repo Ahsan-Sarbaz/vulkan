@@ -1,9 +1,9 @@
-module github.com/Ahsan-Sarbaz/vulkan/benchmarks
+module sarbaz.dev/vulkan/benchmarks
 
 go 1.27.0
 
 require (
-	github.com/Ahsan-Sarbaz/vulkan v0.0.0
+	sarbaz.dev/vulkan v0.0.0
 	github.com/bbredesen/go-vk v1.3.290-0.3.3
 	github.com/ebitengine/purego v0.11.1
 	github.com/goki/vulkan v1.0.8
@@ -17,4 +17,4 @@ require (
 	golang.org/x/sys v0.37.0 // indirect
 )
 
-replace github.com/Ahsan-Sarbaz/vulkan => ../
+replace sarbaz.dev/vulkan => ../

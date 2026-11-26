@@ -1,4 +1,4 @@
-module github.com/Ahsan-Sarbaz/vulkan
+module sarbaz.dev/vulkan
 
 go 1.27.0
 

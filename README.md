@@ -16,7 +16,7 @@ through [purego](https://github.com/ebitengine/purego). No cgo.
 - **No C toolchain.** `CGO_ENABLED=0` builds and cross-compiles work.
 
 ```sh
-go get github.com/Ahsan-Sarbaz/vulkan
+go get sarbaz.dev/vulkan
 ```
 
 ## Use

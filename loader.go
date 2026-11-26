@@ -57,7 +57,7 @@ import (
 	"strings"
 	"unsafe"
 
-	"github.com/Ahsan-Sarbaz/vulkan/internal/ccall"
+	"sarbaz.dev/vulkan/internal/ccall"
 )
 
 // The dispatch tiers, in resolution order.

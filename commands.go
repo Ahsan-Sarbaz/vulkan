@@ -6,7 +6,7 @@ import (
 	"runtime"
 	"unsafe"
 
-	"github.com/Ahsan-Sarbaz/vulkan/internal/ccall"
+	"sarbaz.dev/vulkan/internal/ccall"
 )
 
 var _ unsafe.Pointer
