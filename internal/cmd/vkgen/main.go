@@ -121,13 +121,7 @@ func main() {
 		log.Fatalf("resolve: %v", err)
 	}
 
-	e := &emitter{conv: conv, reg: reg, fs: fs, pkg: *pkg, api: *api,
-		consts: map[string]int64{}, bitwidth64: map[string]bool{}}
-	for _, blk := range reg.Enums {
-		if blk.Bitwidth == "64" {
-			e.bitwidth64[blk.Name] = true
-		}
-	}
+	e := &emitter{conv: conv, reg: reg, fs: fs, pkg: *pkg, api: *api, consts: map[string]int64{}}
 	for _, d := range fs.enumConsts[""] {
 		v := strings.TrimSuffix(strings.TrimSuffix(d.Value, "ULL"), "U")
 		if n, err := strconv.ParseInt(v, 0, 64); err == nil {

@@ -5,11 +5,13 @@ import (
 	"testing"
 )
 
-// A float is passed in place, as its bits, and Kinds marks it, so ccall puts
-// it in the register or stack slot the ABI gives it. uintptr(x) truncated it,
-// and numbering the floats apart from the integers placed them wrong on
-// Windows, which numbers the two together.
+// emitCall passes every argument at its C position. A float goes as its bits,
+// through a ccall.F32 or F64 local, and Kinds marks it at that same position,
+// counted over all the arguments, integers included. A float result is read
+// from the Frame, an integer one converted from r1, and a call with nothing to
+// mark uses a zero Frame.
 func TestEmitCallFloats(t *testing.T) {
+	e := &emitter{named: map[string]layout{"CommandBuffer": {8, 8}}}
 	cb := fieldDef{Name: "commandBuffer", Type: "CommandBuffer"}
 	f32 := func(n string) fieldDef { return fieldDef{Name: n, Type: "float32"} }
 	for _, tc := range []struct {
@@ -38,7 +40,7 @@ func TestEmitCallFloats(t *testing.T) {
 			"\tr1 := new(ccall.Frame).Call1(pGetError, uintptr(commandBuffer))\n\treturn Result(r1)\n"},
 	} {
 		var b bytes.Buffer
-		emitCall(&b, testConverter(), tc.f)
+		e.emitCall(&b, tc.f)
 		if got := b.String(); got != tc.want {
 			t.Errorf("%s:\ngot:\n%s\nwant:\n%s", tc.f.VarName, got, tc.want)
 		}
@@ -59,6 +61,9 @@ func TestKinds(t *testing.T) {
 		t.Fatal(err)
 	}
 	e := &emitter{conv: conv, reg: reg, fs: &featureSet{}, api: "vulkan"}
+	if err := e.initLayouts(); err != nil {
+		t.Fatal(err)
+	}
 	cmds := map[string]xcommand{}
 	for _, c := range reg.Commands.Command {
 		if c.Alias == "" && (c.API == "" || apiMatches(c.API, "vulkan")) {
@@ -80,7 +85,7 @@ func TestKinds(t *testing.T) {
 			t.Error(err)
 			continue
 		}
-		if got := conv.kinds(f); got != want {
+		if got := e.kinds(f); got != want {
 			t.Errorf("%s: Kinds %q, want %q", name, got, want)
 		}
 	}
@@ -97,7 +102,7 @@ func TestKinds(t *testing.T) {
 		"uint8":               "Int8",
 		"float64":             "Float64",
 	} {
-		if got := conv.argKind(typ); got != want {
+		if got := e.argKind(typ); got != want {
 			t.Errorf("kind of %s: %s, want %s", typ, got, want)
 		}
 	}

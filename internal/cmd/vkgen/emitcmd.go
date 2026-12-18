@@ -178,7 +178,7 @@ func (e *emitter) emitCommands(fns []vkFn) []byte {
 		b.WriteString("//\n//go:noinline\n")
 		b.WriteString(f.signature())
 		fmt.Fprintf(&b, " {\n\tif %s == 0 {\n\t\tunresolved(%q)\n\t}\n", f.VarName, f.CName)
-		emitCall(&b, e.conv, f)
+		e.emitCall(&b, f)
 		b.WriteString("}\n\n")
 	}
 	return b.Bytes()
@@ -187,7 +187,7 @@ func (e *emitter) emitCommands(fns []vkFn) []byte {
 // emitCall writes a call through a ccall.Frame. Every argument goes to CallN
 // in C order, a float as its bits, and Kinds marks the ones the ABI does not
 // place as an 8-byte integer.
-func emitCall(b *bytes.Buffer, c *converter, f vkFn) {
+func (e *emitter) emitCall(b *bytes.Buffer, f vkFn) {
 	var args []string
 	for i, p := range f.Params {
 		pre, arg := argExpr(i, p)
@@ -197,7 +197,7 @@ func emitCall(b *bytes.Buffer, c *converter, f vkFn) {
 		args = append(args, arg)
 	}
 	fr := "new(ccall.Frame)"
-	if k := c.kinds(f); k != "" {
+	if k := e.kinds(f); k != "" {
 		fr = "fr"
 		fmt.Fprintf(b, "\tfr := &ccall.Frame{Kinds: %s}\n", k)
 	} else if isFloat(f.Ret) {
@@ -237,11 +237,11 @@ func emitCall(b *bytes.Buffer, c *converter, f vkFn) {
 // kinds is the ccall.Frame Kinds expression for f, or "" when every argument
 // is one an ABI places as an 8-byte integer. Only floats, and integers past
 // the eighth, which may go on a packed stack, need marking.
-func (c *converter) kinds(f vkFn) string {
+func (e *emitter) kinds(f vkFn) string {
 	var terms []string
 	ints := 0
 	for i, p := range f.Params {
-		k := c.argKind(p.Type)
+		k := e.argKind(p.Type)
 		mark := k == "Float32" || k == "Float64"
 		if !mark {
 			mark = ints >= 8 && k != "Int"
@@ -260,32 +260,32 @@ func (c *converter) kinds(f vkFn) string {
 }
 
 // argKind is how ccall places an argument of Go type t: its Kind constant, by
-// name. It goes by the type t is declared as in types.go, since that is what
-// says how wide it is: a bitmask is uint32 or uint64 whatever its category.
-func (c *converter) argKind(t string) string {
-	for {
-		d, ok := c.declared[t]
-		if !ok {
-			break
-		}
-		t = d
-	}
-	if stdEnum.MatchString(t) {
-		return "Int32"
-	}
+// name. A float is marked as one; any other argument's kind is its size, as
+// layoutOf has it, so a bitmask is four bytes or eight whatever its category.
+// A type with no layout, or a size no integer kind has, would be a struct
+// passed by value, which no Vulkan command takes; that panics rather than guess.
+func (e *emitter) argKind(t string) string {
 	switch t {
 	case "float32":
 		return "Float32"
 	case "float64":
 		return "Float64"
-	case "int32", "uint32":
+	}
+	l, err := e.layoutOf(t)
+	if err != nil {
+		panic("argument kind: " + err.Error())
+	}
+	switch l.size {
+	case 8:
+		return "Int"
+	case 4:
 		return "Int32"
-	case "int16", "uint16":
+	case 2:
 		return "Int16"
-	case "int8", "uint8", "byte":
+	case 1:
 		return "Int8"
 	}
-	return "Int"
+	panic(fmt.Sprintf("argument kind: %s is %d bytes, which no integer kind is", t, l.size))
 }
 
 func isFloat(t string) bool { return t == "float32" || t == "float64" }
@@ -309,7 +309,7 @@ func (f vkFn) signature() string {
 
 // argExpr is how p reaches CallN. A conversion that is a function call is made
 // into a local first, by prelude: a call can grow the stack, and nothing may
-// between converting a Go address to a uintptr and the call itself.
+// run between converting a Go address to a uintptr and the call itself.
 func argExpr(i int, p fieldDef) (prelude, arg string) {
 	switch {
 	case p.Type == "float32":

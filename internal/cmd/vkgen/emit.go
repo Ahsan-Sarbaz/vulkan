@@ -16,6 +16,7 @@ type emitter struct {
 	api    string
 	consts map[string]int64 // API constants, for array bounds
 	// bitwidth64 names the enum types whose <enums> block declares 64 bits.
+	// initLayouts fills it.
 	bitwidth64 map[string]bool
 	// need is every registry type the selected API reaches, by Vk name: what
 	// the features and extensions require, what the commands take, and what
@@ -140,9 +141,16 @@ func (e *emitter) computeNeed() {
 }
 
 // initLayouts records the size of every named scalar type, so a union is sized
-// from what its members really are. A type with no known layout is an error:
-// guessing eight bytes is how a union of VkBool32s came out too big.
+// from what its members really are, and an argument's kind from its width. A
+// type with no known layout is an error: guessing eight bytes is how a union of
+// VkBool32s came out too big.
 func (e *emitter) initLayouts() error {
+	e.bitwidth64 = map[string]bool{}
+	for _, blk := range e.reg.Enums {
+		if blk.Bitwidth == "64" {
+			e.bitwidth64[blk.Name] = true
+		}
+	}
 	e.sizes = map[string]layout{}
 	e.named = map[string]layout{}
 	for _, t := range e.reg.Types.Type {

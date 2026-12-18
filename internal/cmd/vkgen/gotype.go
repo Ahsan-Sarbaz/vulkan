@@ -116,10 +116,6 @@ type converter struct {
 	// stdEnums are the video-codec enums some struct embeds by value, which
 	// types.go declares as int32 types of their own.
 	stdEnums map[string]bool
-	// declared is what types.go declares each scalar type as, by Go name: a Go
-	// basic type, or for an alias the name it aliases. A FlagBits enum that
-	// types.go makes an alias of its Flags type has the same width either way.
-	declared map[string]string
 }
 
 // newConverter reads the registry's type table, as the api sees it.
@@ -130,13 +126,6 @@ func newConverter(reg *registry, api string) (*converter, error) {
 		external: map[string]bool{},
 		basetype: map[string]string{},
 		stdEnums: map[string]bool{},
-		declared: map[string]string{},
-	}
-	wide := map[string]bool{}
-	for _, blk := range reg.Enums {
-		if blk.Bitwidth == "64" {
-			wide[blk.Name] = true
-		}
 	}
 	for _, t := range reg.Types.Type {
 		n := t.name()
@@ -153,34 +142,15 @@ func newConverter(reg *registry, api string) (*converter, error) {
 			if c.kind[n] == "" {
 				c.kind[n] = t.Category
 			}
-			if trimVk(n) != trimVk(t.Alias) {
-				c.declared[trimVk(n)] = trimVk(t.Alias)
-			}
 			continue
 		}
 		c.kind[n] = t.Category
-		switch t.Category {
-		case "basetype":
+		if t.Category == "basetype" {
 			g, err := classifyBasetype(t)
 			if err != nil {
 				return nil, err
 			}
 			c.basetype[n] = g
-			if g != "" {
-				c.declared[trimVk(n)] = g
-			}
-		case "handle", "funcpointer":
-			c.declared[trimVk(n)] = "uintptr"
-		case "enum":
-			c.declared[trimVk(n)] = "int32"
-			if wide[n] {
-				c.declared[trimVk(n)] = "uint64"
-			}
-		case "bitmask":
-			c.declared[trimVk(n)] = "uint32"
-			if strings.Contains(t.InnerXML, "VkFlags64") {
-				c.declared[trimVk(n)] = "uint64"
-			}
 		}
 	}
 	return c, nil
