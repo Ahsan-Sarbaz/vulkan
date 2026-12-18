@@ -7,7 +7,7 @@ import (
 	"os"
 	"runtime"
 
-	"github.com/ebitengine/purego"
+	"sarbaz.dev/ccall"
 	vk "sarbaz.dev/vulkan"
 )
 
@@ -29,22 +29,6 @@ var (
 // (MoltenVK, KosmicKrisp) that the loader hides unless asked for it.
 var portability = runtime.GOOS == "darwin"
 
-// libvulkanCandidates lists where to look for the loader. dyld no longer
-// searches /usr/local/lib for a bare name, so macOS names the usual installs.
-func libvulkanCandidates() []string {
-	if p := os.Getenv("VULKAN_LIBRARY"); p != "" {
-		return []string{p}
-	}
-	if runtime.GOOS != "darwin" {
-		return []string{"libvulkan.so.1"}
-	}
-	c := []string{"libvulkan.1.dylib"}
-	if sdk := os.Getenv("VULKAN_SDK"); sdk != "" {
-		c = append(c, sdk+"/lib/libvulkan.1.dylib")
-	}
-	return append(c, "/usr/local/lib/libvulkan.1.dylib", "/opt/homebrew/lib/libvulkan.1.dylib")
-}
-
 func cstr(s string) *byte { b := append([]byte(s), 0); return &b[0] }
 
 func check(r vk.Result, what string) {
@@ -54,21 +38,19 @@ func check(r vk.Result, what string) {
 }
 
 func setup() {
-	var lib uintptr
 	var err error
-	for _, libvulkan = range libvulkanCandidates() {
-		if lib, err = purego.Dlopen(libvulkan, purego.RTLD_NOW|purego.RTLD_GLOBAL); err == nil {
-			break
-		}
+	if libvulkan, err = vk.Load(); err != nil {
+		panic(err)
 	}
+	// The other bindings are handed the loader by name or by its
+	// vkGetInstanceProcAddr. Opening it again finds the one Load loaded.
+	lib, err := ccall.Open(libvulkan)
 	if err != nil {
 		panic(err)
 	}
-	gipa, err = purego.Dlsym(lib, "vkGetInstanceProcAddr")
-	if err != nil {
+	if gipa, err = lib.Lookup("vkGetInstanceProcAddr"); err != nil {
 		panic(err)
 	}
-	vk.Init(gipa)
 
 	app := vk.ApplicationInfo{SType: vk.STRUCTURE_TYPE_APPLICATION_INFO, ApiVersion: 1<<22 | 3<<12}
 	ici := vk.InstanceCreateInfo{

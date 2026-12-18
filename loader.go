@@ -14,13 +14,13 @@
 //
 // Vulkan dispatches in three tiers and so does this. Init takes the loader's
 // vkGetInstanceProcAddr and resolves the entry points that exist before an
-// instance does; InitInstance resolves the instance level once CreateInstance
-// has returned; InitDevice resolves the device level through
-// vkGetDeviceProcAddr, which is worth doing rather than keeping the instance
-// answers, because those go through the loader's dispatch trampoline on every
-// call.
+// instance does, and Load finds the loader and calls Init with it;
+// InitInstance resolves the instance level once CreateInstance has returned;
+// InitDevice resolves the device level through vkGetDeviceProcAddr, which is
+// worth doing rather than keeping the instance answers, because those go
+// through the loader's dispatch trampoline on every call.
 //
-//	vulkan.Init(procAddr)
+//	vulkan.Load() // or vulkan.Init(procAddr)
 //	vulkan.InitInstance(instance)
 //	vulkan.InitDevice(device)
 //

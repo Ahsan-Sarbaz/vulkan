@@ -21,21 +21,14 @@ go get sarbaz.dev/vulkan
 
 ## Use
 
-Vulkan dispatches in three tiers, and so does loading. Hand `Init` the loader's
-`vkGetInstanceProcAddr`, then resolve the instance and device levels once they
-exist:
+Vulkan dispatches in three tiers, and so does loading. `Load` finds the Vulkan
+loader and resolves the entry points that exist before an instance does; then
+resolve the instance and device levels once they exist:
 
 ```go
-lib, err := purego.Dlopen("libvulkan.so.1", purego.RTLD_NOW|purego.RTLD_GLOBAL)
-if err != nil {
+if _, err := vulkan.Load(); err != nil {
 	return err
 }
-gipa, err := purego.Dlsym(lib, "vkGetInstanceProcAddr")
-if err != nil {
-	return err
-}
-
-vulkan.Init(gipa)
 // ... vulkan.CreateInstance(...)
 vulkan.InitInstance(instance)
 // ... vulkan.CreateDevice(...)
@@ -45,10 +38,17 @@ if missing := vulkan.MissingBelow(1.3); len(missing) > 0 {
 }
 ```
 
-On macOS the library is `libvulkan.1.dylib` (the Vulkan SDK or MoltenVK). On
-Windows load `vulkan-1.dll` with `syscall.LoadLibrary` and `GetProcAddress`. A
-windowing library that already loaded Vulkan, such as GLFW, can hand over its
-own `vkGetInstanceProcAddr` instead.
+`Load` tries `$VULKAN_LIBRARY` first. After it, Linux has `libvulkan.so.1`, then
+`libvulkan.so`, and Windows `vulkan-1.dll`, then the one in `$VULKAN_SDK\Bin`.
+On macOS it looks for `libvulkan.1.dylib` in `$VULKAN_SDK/lib`, by bare name, in
+the app bundle's `Frameworks`, in `/usr/local/lib` and in `/opt/homebrew/lib`,
+then for MoltenVK on its own in the same places. It returns the name it opened.
+On Windows the bare `vulkan-1.dll` goes through the DLL search order, which
+looks in the program's own directory before the system's, so set
+`VULKAN_LIBRARY` to a full path to pin it.
+
+A windowing library that already loaded Vulkan, such as GLFW, can hand its own
+`vkGetInstanceProcAddr` to `Init` instead of calling `Load`.
 
 `Supported` and `MustSupport` report what has resolved so far. `MissingBelow`
 looks only at the levels initialised so far, so asking it after each `Init` call

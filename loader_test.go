@@ -26,25 +26,6 @@ func cString(p *byte) string {
 	return string(b)
 }
 
-// saveLoader restores every entry point and the loader's state when the test
-// ends, so the fakes do not leak into other tests.
-func saveLoader(t *testing.T) {
-	ptrs := make([]uintptr, len(procs))
-	for i, e := range procs {
-		ptrs[i] = *e.p
-	}
-	gipa, gdpa, inst, dev := getInstanceProcAddr, getDeviceProcAddr, instance, device
-	res, levels := resolved, initialised
-	resolved, initialised = map[string]bool{}, [3]bool{}
-	t.Cleanup(func() {
-		for i, e := range procs {
-			*e.p = ptrs[i]
-		}
-		getInstanceProcAddr, getDeviceProcAddr, instance, device = gipa, gdpa, inst, dev
-		resolved, initialised = res, levels
-	})
-}
-
 func TestSupportedBeforeInit(t *testing.T) {
 	saveLoader(t)
 	if Supported("vkCreateDevice") {
