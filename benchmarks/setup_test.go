@@ -7,8 +7,8 @@ import (
 	"os"
 	"runtime"
 
-	vk "sarbaz.dev/vulkan"
 	"github.com/ebitengine/purego"
+	vk "sarbaz.dev/vulkan"
 )
 
 // One instance and device, created through this binding. The other bindings

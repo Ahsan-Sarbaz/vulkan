@@ -33,7 +33,6 @@ import (
 	"testing"
 	"unsafe"
 
-	vk "sarbaz.dev/vulkan"
 	govk "github.com/bbredesen/go-vk"
 	"github.com/ebitengine/purego"
 	gk "github.com/goki/vulkan"
@@ -41,6 +40,7 @@ import (
 	"github.com/vkngwrapper/core/v3/common"
 	"github.com/vkngwrapper/core/v3/core1_0"
 	"github.com/vkngwrapper/core/v3/loader"
+	vk "sarbaz.dev/vulkan"
 )
 
 // Commands recorded between resets. The reset runs with the timer stopped.
@@ -86,7 +86,7 @@ func TestMain(m *testing.M) {
 
 	// goki/vulkan: global table from vkGetInstanceProcAddr(instance, ...), so
 	// device commands are the loader's trampolines.
-	gk.SetGetInstanceProcAddr(unsafe.Pointer(gipa))
+	gk.SetGetInstanceProcAddr(procAddr())
 	if err := gk.Init(); err != nil {
 		panic(err)
 	}
@@ -98,7 +98,7 @@ func TestMain(m *testing.M) {
 	govk.OverrideDefaultVulkanLibrary(libvulkan)
 
 	// vkngwrapper loader layer: device commands from vkGetDeviceProcAddr (direct).
-	base, err := loader.CreateLoaderFromProcAddr(unsafe.Pointer(gipa))
+	base, err := loader.CreateLoaderFromProcAddr(procAddr())
 	if err != nil {
 		panic(err)
 	}
@@ -115,8 +115,13 @@ func TestMain(m *testing.M) {
 	os.Exit(m.Run())
 }
 
+// procAddr is gipa as the unsafe.Pointer the other bindings take. It is a C
+// address that never was a Go pointer; the indirection keeps go vet's unsafeptr
+// check, which cannot tell the two apart, quiet.
+func procAddr() unsafe.Pointer { return *(*unsafe.Pointer)(unsafe.Pointer(&gipa)) }
+
 func setupVkng() {
-	global, err := vkng.CreateDriverFromProcAddr(unsafe.Pointer(gipa))
+	global, err := vkng.CreateDriverFromProcAddr(procAddr())
 	if err != nil {
 		panic(err)
 	}

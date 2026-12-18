@@ -171,38 +171,38 @@ func commandLevel(f vkFn) string {
 func (e *emitter) emitCommands(fns []vkFn) []byte {
 	var b bytes.Buffer
 	header(&b, e.pkg)
-	b.WriteString("import (\n\t\"runtime\"\n\t\"unsafe\"\n\n\t\"sarbaz.dev/vulkan/internal/ccall\"\n)\n\nvar _ unsafe.Pointer\n\n")
+	b.WriteString("import (\n\t\"runtime\"\n\t\"unsafe\"\n\n\t\"sarbaz.dev/ccall\"\n)\n\nvar _ unsafe.Pointer\n\n")
 	for _, f := range fns {
 		fmt.Fprintf(&b, "// %s is %s, from %s.\n", f.GoName, f.CName, f.Origin)
 		// Not inlined: each inlined copy would add its own ccall.Frame to the caller.
 		b.WriteString("//\n//go:noinline\n")
 		b.WriteString(f.signature())
 		fmt.Fprintf(&b, " {\n\tif %s == 0 {\n\t\tunresolved(%q)\n\t}\n", f.VarName, f.CName)
-		emitCall(&b, f)
+		emitCall(&b, e.conv, f)
 		b.WriteString("}\n\n")
 	}
 	return b.Bytes()
 }
 
-// emitCall writes a call through internal/ccall. Integers and pointers go to
-// CallN; each float is set on the Frame first, numbered among the floats alone,
-// because the C ABI fills the float registers in their own sequence.
-func emitCall(b *bytes.Buffer, f vkFn) {
+// emitCall writes a call through a ccall.Frame. Every argument goes to CallN
+// in C order, a float as its bits, and Kinds marks the ones the ABI does not
+// place as an 8-byte integer.
+func emitCall(b *bytes.Buffer, c *converter, f vkFn) {
+	var args []string
+	for i, p := range f.Params {
+		pre, arg := argExpr(i, p)
+		if pre != "" {
+			fmt.Fprintf(b, "\t%s\n", pre)
+		}
+		args = append(args, arg)
+	}
 	fr := "new(ccall.Frame)"
-	retMethod, floatRet := floatMethod[f.Ret]
-	if floatRet || f.floatParams() > 0 {
+	if k := c.kinds(f); k != "" {
+		fr = "fr"
+		fmt.Fprintf(b, "\tfr := &ccall.Frame{Kinds: %s}\n", k)
+	} else if isFloat(f.Ret) {
 		fr = "fr"
 		b.WriteString("\tfr := new(ccall.Frame)\n")
-	}
-	var args []string
-	nf := 0
-	for _, p := range f.Params {
-		if m, ok := floatMethod[p.Type]; ok {
-			fmt.Fprintf(b, "\tfr.%s(%d, %s)\n", m, nf, p.Name)
-			nf++
-			continue
-		}
-		args = append(args, argExpr(p))
 	}
 	call := fmt.Sprintf("%s.Call%d(%s", fr, len(args), f.VarName)
 	if len(args) > 0 {
@@ -227,41 +227,68 @@ func emitCall(b *bytes.Buffer, f vkFn) {
 	switch {
 	case f.Ret == "":
 		fmt.Fprintf(b, "\t%s\n%s", call, keep.String())
-	case floatRet:
-		fmt.Fprintf(b, "\t%s\n%s\treturn fr.%sResult()\n", call, keep.String(), retMethod)
+	case isFloat(f.Ret):
+		fmt.Fprintf(b, "\t%s\n%s\treturn %s\n", call, keep.String(), retExpr(f.Ret))
 	default:
 		fmt.Fprintf(b, "\tr1 := %s\n%s\treturn %s\n", call, keep.String(), retExpr(f.Ret))
 	}
 }
 
-// floatMethod is the ccall.Frame setter for each type the C ABI passes in a
-// float register.
-var floatMethod = map[string]string{"float32": "Float32", "float64": "Float64"}
-
-func (f vkFn) floatParams() int {
-	n := 0
-	for _, p := range f.Params {
-		if _, ok := floatMethod[p.Type]; ok {
-			n++
+// kinds is the ccall.Frame Kinds expression for f, or "" when every argument
+// is one an ABI places as an 8-byte integer. Only floats, and integers past
+// the eighth, which may go on a packed stack, need marking.
+func (c *converter) kinds(f vkFn) string {
+	var terms []string
+	ints := 0
+	for i, p := range f.Params {
+		k := c.argKind(p.Type)
+		mark := k == "Float32" || k == "Float64"
+		if !mark {
+			mark = ints >= 8 && k != "Int"
+			ints++
+		}
+		if !mark {
+			continue
+		}
+		if i == 0 {
+			terms = append(terms, "ccall."+k)
+		} else {
+			terms = append(terms, fmt.Sprintf("ccall.%s<<%d", k, 4*i))
 		}
 	}
-	return n
+	return strings.Join(terms, " | ")
 }
 
-// floatsLast reports whether every float parameter follows every integer one.
-// The Windows ABI numbers the two together, and ccall places floats after the
-// integers there.
-func (f vkFn) floatsLast() bool {
-	seen := false
-	for _, p := range f.Params {
-		if _, ok := floatMethod[p.Type]; ok {
-			seen = true
-		} else if seen {
-			return false
+// argKind is how ccall places an argument of Go type t: its Kind constant, by
+// name. It goes by the type t is declared as in types.go, since that is what
+// says how wide it is: a bitmask is uint32 or uint64 whatever its category.
+func (c *converter) argKind(t string) string {
+	for {
+		d, ok := c.declared[t]
+		if !ok {
+			break
 		}
+		t = d
 	}
-	return true
+	if stdEnum.MatchString(t) {
+		return "Int32"
+	}
+	switch t {
+	case "float32":
+		return "Float32"
+	case "float64":
+		return "Float64"
+	case "int32", "uint32":
+		return "Int32"
+	case "int16", "uint16":
+		return "Int16"
+	case "int8", "uint8", "byte":
+		return "Int8"
+	}
+	return "Int"
 }
+
+func isFloat(t string) bool { return t == "float32" || t == "float64" }
 
 func (f vkFn) signature() string {
 	var b strings.Builder
@@ -280,21 +307,34 @@ func (f vkFn) signature() string {
 	return b.String()
 }
 
-func argExpr(p fieldDef) string {
+// argExpr is how p reaches CallN. A conversion that is a function call is made
+// into a local first, by prelude: a call can grow the stack, and nothing may
+// between converting a Go address to a uintptr and the call itself.
+func argExpr(i int, p fieldDef) (prelude, arg string) {
 	switch {
+	case p.Type == "float32":
+		return fmt.Sprintf("%s := ccall.F32(%s)", local(i), p.Name), local(i)
+	case p.Type == "float64":
+		return fmt.Sprintf("%s := ccall.F64(%s)", local(i), p.Name), local(i)
 	case p.Type == "unsafe.Pointer":
-		return "uintptr(" + p.Name + ")"
+		return "", "uintptr(" + p.Name + ")"
 	case strings.HasPrefix(p.Type, "*"):
-		return "uintptr(unsafe.Pointer(" + p.Name + "))"
+		return "", "uintptr(unsafe.Pointer(" + p.Name + "))"
 	case p.Type == "uintptr":
-		return p.Name
+		return "", p.Name
 	default:
-		return "uintptr(" + p.Name + ")"
+		return "", "uintptr(" + p.Name + ")"
 	}
 }
 
+// retExpr converts the call's result to the declared return type. A float
+// result is read from the Frame, which emitCall names fr for such a call.
 func retExpr(t string) string {
 	switch {
+	case t == "float32":
+		return "fr.Float32Result()"
+	case t == "float64":
+		return "fr.Float64Result()"
 	case t == "unsafe.Pointer":
 		return "ptr(r1)"
 	case strings.HasPrefix(t, "*"):

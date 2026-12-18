@@ -2,8 +2,8 @@ github.com/CannibalVox/cgoparam v1.1.1 h1:FgdJOJoBY5AUWfZ6UAeaqrtbeibHhxTu4uhwCj
 github.com/CannibalVox/cgoparam v1.1.1/go.mod h1:9dwagSqKdg0787GBv/FYA+K0KmSzUILnbJXp09K/3vE=
 github.com/bbredesen/go-vk v1.3.290-0.3.3 h1:p3PLUXaTLAMfjGmFINWG+WkD7gDumOhDr7Sg1IPnAZg=
 github.com/bbredesen/go-vk v1.3.290-0.3.3/go.mod h1:6A3vfmSTrcgXEnBSP2JOw4jR3Wy/ZnGeIf0LPdQE7As=
-github.com/ebitengine/purego v0.11.1 h1:2zpWRSQNVKN4eKsKO9eM1ILDgWfYMY9GwqRmK6XeQ/0=
-github.com/ebitengine/purego v0.11.1/go.mod h1:DCHPP08djqhNSoTfImcnHYQRZmd0qhakvrozqaEYhGQ=
+github.com/ebitengine/purego v0.11.3 h1:OB+JLpdm7ioymhyA+6s5kbb/uOuYycAgL8NNTFc5MLg=
+github.com/ebitengine/purego v0.11.3/go.mod h1:DCHPP08djqhNSoTfImcnHYQRZmd0qhakvrozqaEYhGQ=
 github.com/goki/vulkan v1.0.8 h1:yx7GPP3wZOFeJ25wEneHk08fOSlUz/wxHBBCiCB1G18=
 github.com/goki/vulkan v1.0.8/go.mod h1:xPwQgSdRep28xG1Tn4yysNGFORyCsAZcf9DcljIxGRs=
 github.com/google/uuid v1.6.0 h1:NIvaJDMOsjHA8n1jAhLSgzrAzy1Hgr+hNrb57e+94F0=

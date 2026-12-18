@@ -1,15 +1,14 @@
 // Package vulkan is a Vulkan binding: generated from the Khronos registry
-// and called through purego, with no cgo.
+// and called through sarbaz.dev/ccall, with no cgo.
 //
 // A struct here is the C struct: same field order, same padding, same size. So
 // passing one is passing its address, with nothing copied and nothing allocated.
 // That is the difference from a marshalling binding, where the Go struct is a
 // separate shape and every call rebuilds the C one field by field.
 //
-// Every command reaches the allocation-free call path in internal/ccall. Vulkan
-// takes no struct by value anywhere in the registry and nothing with more than
-// fifteen parameters, and a float goes in ccall's float slots, so none of it
-// needs purego's reflected path.
+// Every command is a call through a ccall.Frame, which allocates nothing.
+// Vulkan takes no struct by value anywhere in the registry and nothing with
+// more than fifteen parameters, so every command fits one.
 //
 // # Loading
 //
@@ -57,7 +56,7 @@ import (
 	"strings"
 	"unsafe"
 
-	"sarbaz.dev/vulkan/internal/ccall"
+	"sarbaz.dev/ccall"
 )
 
 // The dispatch tiers, in resolution order.
@@ -227,6 +226,10 @@ func unresolved(name string) {
 	panic("vulkan: " + name + " did not resolve; check Supported or MustSupport before calling it")
 }
 
-// ptr turns a returned address into a pointer. See internal/ccall for why the
-// laundering keeps go vet's unsafeptr check quiet.
+// ptr turns a returned address, which never was a Go pointer, into an
+// unsafe.Pointer. The indirection keeps go vet's unsafeptr check quiet, which
+// cannot tell this case from the one it protects against. vkgen writes a call
+// to it for a command that returns a pointer, of which the registry has none.
+//
+//lint:ignore U1000 the wrapper vkgen writes for a command returning a pointer calls it.
 func ptr(u uintptr) unsafe.Pointer { return *(*unsafe.Pointer)(unsafe.Pointer(&u)) }

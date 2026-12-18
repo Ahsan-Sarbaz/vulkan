@@ -3,13 +3,12 @@
 // The registry is the authority on what the API is, so generating from it is what
 // makes the binding complete rather than whatever a hand-written one needed.
 //
-// One property of Vulkan decides the design. No command takes
-// a struct by value or more than fifteen parameters, and the few that take a
-// float set it on the ccall.Frame in its own register sequence, so all of them
-// reach the zero-allocation call path and none needs purego's reflected one.
-// What is hard instead is the structs: over a thousand of them, each of which
-// has to match C's layout exactly, where a mistake is silent corruption rather
-// than a compile error. That is what the generated layout test is for.
+// One property of Vulkan decides the design. No command takes a struct by
+// value or more than fifteen parameters, so every one is a call through a
+// sarbaz.dev/ccall Frame, which allocates nothing. What is hard instead is the
+// structs: over a thousand of them, each of which has to match C's layout
+// exactly, where a mistake is silent corruption rather than a compile error.
+// That is what the generated layout test is for.
 //
 // It generates the whole API by default -- core 1.4 and every supported
 // extension -- because what a consumer may want to call is not the generator's
@@ -112,38 +111,9 @@ func main() {
 		log.Fatalf("read registry: %v", err)
 	}
 
-	conv := &converter{
-		kind:     map[string]string{},
-		alias:    map[string]string{},
-		external: map[string]bool{},
-		basetype: map[string]string{},
-		stdEnums: map[string]bool{},
-	}
-	for _, t := range reg.Types.Type {
-		n := t.name()
-		if n == "" || (t.API != "" && !apiMatches(t.API, *api)) {
-			continue
-		}
-		if t.Category == "" {
-			// Named but undefined: it comes from a platform header.
-			conv.external[n] = true
-			continue
-		}
-		if t.Alias != "" {
-			conv.alias[n] = t.Alias
-			if conv.kind[n] == "" {
-				conv.kind[n] = t.Category
-			}
-			continue
-		}
-		conv.kind[n] = t.Category
-		if t.Category == "basetype" {
-			g, err := classifyBasetype(t)
-			if err != nil {
-				log.Fatal(err)
-			}
-			conv.basetype[n] = g
-		}
+	conv, err := newConverter(reg, *api)
+	if err != nil {
+		log.Fatal(err)
 	}
 
 	fs, err := reg.resolve(*api, maxVer, exts, *allExt)
@@ -181,13 +151,7 @@ func main() {
 			log.Fatal(err)
 		}
 		if len(f.Params) > 15 {
-			log.Fatalf("%s takes %d arguments, past purego's limit of 15", f.CName, len(f.Params))
-		}
-		if n := f.floatParams(); n > 8 {
-			log.Fatalf("%s takes %d floats, past the 8 float registers ccall fills", f.CName, n)
-		}
-		if !f.floatsLast() {
-			log.Fatalf("%s takes a float before an integer, which ccall's Windows path cannot place", f.CName)
+			log.Fatalf("%s takes %d arguments, past ccall's limit of 15", f.CName, len(f.Params))
 		}
 		switch f.Level {
 		case "global":

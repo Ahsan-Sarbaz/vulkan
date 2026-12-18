@@ -6,7 +6,7 @@ import (
 	"runtime"
 	"unsafe"
 
-	"sarbaz.dev/vulkan/internal/ccall"
+	"sarbaz.dev/ccall"
 )
 
 var _ unsafe.Pointer
@@ -2117,7 +2117,8 @@ func CmdPipelineBarrier(commandBuffer CommandBuffer, srcStageMask PipelineStageF
 	if pCmdPipelineBarrier == 0 {
 		unresolved("vkCmdPipelineBarrier")
 	}
-	new(ccall.Frame).Call10(pCmdPipelineBarrier, uintptr(commandBuffer), uintptr(srcStageMask), uintptr(dstStageMask), uintptr(dependencyFlags), uintptr(memoryBarrierCount), uintptr(unsafe.Pointer(pMemoryBarriers)), uintptr(bufferMemoryBarrierCount), uintptr(unsafe.Pointer(pBufferMemoryBarriers)), uintptr(imageMemoryBarrierCount), uintptr(unsafe.Pointer(pImageMemoryBarriers)))
+	fr := &ccall.Frame{Kinds: ccall.Int32 << 32}
+	fr.Call10(pCmdPipelineBarrier, uintptr(commandBuffer), uintptr(srcStageMask), uintptr(dstStageMask), uintptr(dependencyFlags), uintptr(memoryBarrierCount), uintptr(unsafe.Pointer(pMemoryBarriers)), uintptr(bufferMemoryBarrierCount), uintptr(unsafe.Pointer(pBufferMemoryBarriers)), uintptr(imageMemoryBarrierCount), uintptr(unsafe.Pointer(pImageMemoryBarriers)))
 	runtime.KeepAlive(pMemoryBarriers)
 	runtime.KeepAlive(pBufferMemoryBarriers)
 	runtime.KeepAlive(pImageMemoryBarriers)
@@ -2599,11 +2600,11 @@ func CmdSetDepthBias(commandBuffer CommandBuffer, depthBiasConstantFactor float3
 	if pCmdSetDepthBias == 0 {
 		unresolved("vkCmdSetDepthBias")
 	}
-	fr := new(ccall.Frame)
-	fr.Float32(0, depthBiasConstantFactor)
-	fr.Float32(1, depthBiasClamp)
-	fr.Float32(2, depthBiasSlopeFactor)
-	fr.Call1(pCmdSetDepthBias, uintptr(commandBuffer))
+	c1 := ccall.F32(depthBiasConstantFactor)
+	c2 := ccall.F32(depthBiasClamp)
+	c3 := ccall.F32(depthBiasSlopeFactor)
+	fr := &ccall.Frame{Kinds: ccall.Float32<<4 | ccall.Float32<<8 | ccall.Float32<<12}
+	fr.Call4(pCmdSetDepthBias, uintptr(commandBuffer), c1, c2, c3)
 }
 
 // CmdSetDepthBias2EXT is vkCmdSetDepthBias2EXT, from VK_EXT_depth_bias_control.
@@ -2644,10 +2645,10 @@ func CmdSetDepthBounds(commandBuffer CommandBuffer, minDepthBounds float32, maxD
 	if pCmdSetDepthBounds == 0 {
 		unresolved("vkCmdSetDepthBounds")
 	}
-	fr := new(ccall.Frame)
-	fr.Float32(0, minDepthBounds)
-	fr.Float32(1, maxDepthBounds)
-	fr.Call1(pCmdSetDepthBounds, uintptr(commandBuffer))
+	c1 := ccall.F32(minDepthBounds)
+	c2 := ccall.F32(maxDepthBounds)
+	fr := &ccall.Frame{Kinds: ccall.Float32<<4 | ccall.Float32<<8}
+	fr.Call3(pCmdSetDepthBounds, uintptr(commandBuffer), c1, c2)
 }
 
 // CmdSetDepthBoundsTestEnable is vkCmdSetDepthBoundsTestEnable, from Vulkan 1.3.
@@ -2917,9 +2918,9 @@ func CmdSetExtraPrimitiveOverestimationSizeEXT(commandBuffer CommandBuffer, extr
 	if pCmdSetExtraPrimitiveOverestimationSizeEXT == 0 {
 		unresolved("vkCmdSetExtraPrimitiveOverestimationSizeEXT")
 	}
-	fr := new(ccall.Frame)
-	fr.Float32(0, extraPrimitiveOverestimationSize)
-	fr.Call1(pCmdSetExtraPrimitiveOverestimationSizeEXT, uintptr(commandBuffer))
+	c1 := ccall.F32(extraPrimitiveOverestimationSize)
+	fr := &ccall.Frame{Kinds: ccall.Float32 << 4}
+	fr.Call2(pCmdSetExtraPrimitiveOverestimationSizeEXT, uintptr(commandBuffer), c1)
 }
 
 // CmdSetFragmentShadingRateEnumNV is vkCmdSetFragmentShadingRateEnumNV, from VK_NV_fragment_shading_rate_enums.
@@ -3022,9 +3023,9 @@ func CmdSetLineWidth(commandBuffer CommandBuffer, lineWidth float32) {
 	if pCmdSetLineWidth == 0 {
 		unresolved("vkCmdSetLineWidth")
 	}
-	fr := new(ccall.Frame)
-	fr.Float32(0, lineWidth)
-	fr.Call1(pCmdSetLineWidth, uintptr(commandBuffer))
+	c1 := ccall.F32(lineWidth)
+	fr := &ccall.Frame{Kinds: ccall.Float32 << 4}
+	fr.Call2(pCmdSetLineWidth, uintptr(commandBuffer), c1)
 }
 
 // CmdSetLogicOpEXT is vkCmdSetLogicOpEXT, from VK_EXT_extended_dynamic_state2.
@@ -3565,7 +3566,8 @@ func CmdTraceRaysNV(commandBuffer CommandBuffer, raygenShaderBindingTableBuffer 
 	if pCmdTraceRaysNV == 0 {
 		unresolved("vkCmdTraceRaysNV")
 	}
-	new(ccall.Frame).Call15(pCmdTraceRaysNV, uintptr(commandBuffer), uintptr(raygenShaderBindingTableBuffer), uintptr(raygenShaderBindingOffset), uintptr(missShaderBindingTableBuffer), uintptr(missShaderBindingOffset), uintptr(missShaderBindingStride), uintptr(hitShaderBindingTableBuffer), uintptr(hitShaderBindingOffset), uintptr(hitShaderBindingStride), uintptr(callableShaderBindingTableBuffer), uintptr(callableShaderBindingOffset), uintptr(callableShaderBindingStride), uintptr(width), uintptr(height), uintptr(depth))
+	fr := &ccall.Frame{Kinds: ccall.Int32<<48 | ccall.Int32<<52 | ccall.Int32<<56}
+	fr.Call15(pCmdTraceRaysNV, uintptr(commandBuffer), uintptr(raygenShaderBindingTableBuffer), uintptr(raygenShaderBindingOffset), uintptr(missShaderBindingTableBuffer), uintptr(missShaderBindingOffset), uintptr(missShaderBindingStride), uintptr(hitShaderBindingTableBuffer), uintptr(hitShaderBindingOffset), uintptr(hitShaderBindingStride), uintptr(callableShaderBindingTableBuffer), uintptr(callableShaderBindingOffset), uintptr(callableShaderBindingStride), uintptr(width), uintptr(height), uintptr(depth))
 }
 
 // CmdUpdateBuffer is vkCmdUpdateBuffer, from Vulkan 1.0.
@@ -3608,7 +3610,8 @@ func CmdWaitEvents(commandBuffer CommandBuffer, eventCount uint32, pEvents *Even
 	if pCmdWaitEvents == 0 {
 		unresolved("vkCmdWaitEvents")
 	}
-	new(ccall.Frame).Call11(pCmdWaitEvents, uintptr(commandBuffer), uintptr(eventCount), uintptr(unsafe.Pointer(pEvents)), uintptr(srcStageMask), uintptr(dstStageMask), uintptr(memoryBarrierCount), uintptr(unsafe.Pointer(pMemoryBarriers)), uintptr(bufferMemoryBarrierCount), uintptr(unsafe.Pointer(pBufferMemoryBarriers)), uintptr(imageMemoryBarrierCount), uintptr(unsafe.Pointer(pImageMemoryBarriers)))
+	fr := &ccall.Frame{Kinds: ccall.Int32 << 36}
+	fr.Call11(pCmdWaitEvents, uintptr(commandBuffer), uintptr(eventCount), uintptr(unsafe.Pointer(pEvents)), uintptr(srcStageMask), uintptr(dstStageMask), uintptr(memoryBarrierCount), uintptr(unsafe.Pointer(pMemoryBarriers)), uintptr(bufferMemoryBarrierCount), uintptr(unsafe.Pointer(pBufferMemoryBarriers)), uintptr(imageMemoryBarrierCount), uintptr(unsafe.Pointer(pImageMemoryBarriers)))
 	runtime.KeepAlive(pEvents)
 	runtime.KeepAlive(pMemoryBarriers)
 	runtime.KeepAlive(pBufferMemoryBarriers)
@@ -9409,9 +9412,9 @@ func SetDeviceMemoryPriorityEXT(device Device, memory DeviceMemory, priority flo
 	if pSetDeviceMemoryPriorityEXT == 0 {
 		unresolved("vkSetDeviceMemoryPriorityEXT")
 	}
-	fr := new(ccall.Frame)
-	fr.Float32(0, priority)
-	fr.Call2(pSetDeviceMemoryPriorityEXT, uintptr(device), uintptr(memory))
+	c2 := ccall.F32(priority)
+	fr := &ccall.Frame{Kinds: ccall.Float32 << 8}
+	fr.Call3(pSetDeviceMemoryPriorityEXT, uintptr(device), uintptr(memory), c2)
 }
 
 // SetEvent is vkSetEvent, from Vulkan 1.0.
