@@ -12,7 +12,7 @@ through [sarbaz.dev/ccall](https://pkg.go.dev/sarbaz.dev/ccall). No cgo.
 - **Calls allocate nothing.** Every command is one call through a
   `ccall.Frame`, which reaches the runtime's C call path without purego's
   per-call allocation: 24 ns for `CmdSetStencilReference` on an Apple M4 Max,
-  against 63 ns and an allocation through purego's `SyscallN`.
+  against 66 ns and an allocation through purego's `SyscallN`.
 - **No C toolchain.** `CGO_ENABLED=0` builds and cross-compiles work.
 
 ```sh
@@ -111,11 +111,11 @@ includes what it takes to get a usable Go value back.
 
 | call | this | cgo, typed | cgo, `void*` | goki | go-vk | vkngwrapper loader | vkngwrapper | purego `SyscallN` | purego `RegisterFunc` |
 |---|---|---|---|---|---|---|---|---|---|
-| `CmdSetStencilReference` | 24.2 | 21.3 | 21.3 | 23.2 | 29.7 | 24.4 | 26.5 | 63.4 (1) | 166 (4) |
-| `CmdSetScissor`, one rect | 26.7 | 24.0 | 32.4 | 562 (8) | 35.4 | 27.5 | 40.1 | 66.5 (1) | 189 (4) |
-| `GetDeviceQueue` | 21.6 | 20.2 | 29.4 | 30.2 | 31.8 | 30.9 | 39.4 (1) | 63.9 (1) | 187 (4) |
-| `GetPhysicalDeviceProperties` | 30.0 | | 37.5 | 1127 (9) | 514 (5) | 32.6 | 237 (5) | 70.0 (1) | 159 (2) |
-| `CreateBuffer` + `DestroyBuffer` | 70.3 | | 110 (2) | 284 (4) | 88.1 | 123 (2) | 138 (2) | | 439 (10) |
+| `CmdSetStencilReference` | 24.2 | 21.4 | 21.4 | 23.4 | 30.1 | 24.2 | 24.9 | 65.9 (1) | 174 (4) |
+| `CmdSetScissor`, one rect | 26.7 | 24.3 | 32.8 | 642 (8) | 35.4 | 27.0 | 39.6 | 66.6 (1) | 187 (4) |
+| `GetDeviceQueue` | 21.6 | 20.0 | 29.3 | 30.0 | 29.6 | 30.4 | 37.6 (1) | 65.6 (1) | 195 (4) |
+| `GetPhysicalDeviceProperties` | 30.0 | | 39.4 | 1210 (9) | 520 (5) | 34.1 | 248 (5) | 74.6 (1) | 163 (2) |
+| `CreateBuffer` + `DestroyBuffer` | 70.3 | | 117 (2) | 316 (4) | 91.4 | 130 (2) | 151 (2) | | 463 (10) |
 
 What it shows:
 
@@ -126,7 +126,7 @@ What it shows:
   `void*` column -- every call with a pointer comes out ahead. cgo also moves
   what such a pointer addresses to the heap; this binding does not.
 - Nothing here allocates. Bindings with their own Go struct layouts convert on
-  every call, and on a struct or a slice that is 8 to 38 times the call.
+  every call, and on a struct or a slice that is 8 to 40 times the call.
 - The loader's trampolines, which serve a second device, cost about a
   nanosecond a call on this driver.
 
