@@ -130,7 +130,8 @@ What it shows:
   `void*` column -- every call with a pointer comes out ahead. cgo also moves
   what such a pointer addresses to the heap; this binding does not.
 - Nothing here allocates. Bindings with their own Go struct layouts convert on
-  every call, and on a struct or a slice that is 8 to 40 times the call.
+  every call, and on a struct or a slice that costs up to 40 times the call
+  (`GetPhysicalDeviceProperties`).
 - The loader's trampolines, which serve a second device, cost about a
   nanosecond a call on this driver.
 
