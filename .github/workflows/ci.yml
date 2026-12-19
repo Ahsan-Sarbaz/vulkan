@@ -1,0 +1,91 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  cross-vet:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: vet linux, darwin and windows on amd64 and arm64, without cgo
+        run: |
+          for os in linux darwin windows; do
+            for arch in amd64 arm64; do
+              echo "$os/$arch"
+              GOOS=$os GOARCH=$arch CGO_ENABLED=0 go vet ./...
+            done
+          done
+
+  # Mesa's lavapipe is a Vulkan driver that runs on the CPU, so Load finds a
+  # real loader here. TestLoad skips when none opens, so its PASS is checked.
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: install lavapipe and the Vulkan loader
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y mesa-vulkan-drivers libvulkan1
+      - name: test with cgo
+        env:
+          CGO_ENABLED: "1"
+        run: |
+          go test -v ./... 2>&1 | tee cgo.log
+          grep -q '^--- PASS: TestLoad (' cgo.log ||
+            { echo "::error::no '--- PASS: TestLoad' with cgo, so it skipped or did not run"; exit 1; }
+      - name: test without cgo
+        env:
+          CGO_ENABLED: "0"
+        run: |
+          go test -v ./... 2>&1 | tee nocgo.log
+          grep -q '^--- PASS: TestLoad (' nocgo.log ||
+            { echo "::error::no '--- PASS: TestLoad' without cgo, so it skipped or did not run"; exit 1; }
+      # The layout check compiles every struct, union and bitfield against the
+      # Khronos headers of the registry version vkgen generated from, so none
+      # is skipped as one an older SDK does not declare. The registry holds
+      # Vulkan's VK_HEADER_VERSION first and Vulkan SC's after it.
+      - name: fetch the Vulkan headers of the vendored registry
+        run: |
+          xml=internal/cmd/vkgen/vk.xml
+          minor=$(sed -n 's|.*<name>VK_HEADER_VERSION_COMPLETE</name> <type>VK_MAKE_API_VERSION</type>(0, 1, \([0-9]*\), VK_HEADER_VERSION).*|\1|p' "$xml")
+          patch=$(grep -m1 '<name>VK_HEADER_VERSION</name>' "$xml" | sed 's|.*</name> \([0-9]*\)<.*|\1|')
+          git -c advice.detachedHead=false clone --quiet --depth 1 --branch "v1.$minor.$patch" \
+            https://github.com/KhronosGroup/Vulkan-Headers "$RUNNER_TEMP/Vulkan-Headers"
+      - name: layouts
+        env:
+          CGO_ENABLED: "1"
+        run: CGO_CFLAGS="-I$RUNNER_TEMP/Vulkan-Headers/include" go test -v -tags vklayout .
+
+  test:
+    name: test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: vet
+        run: go vet ./...
+      - name: test
+        run: go test ./...
