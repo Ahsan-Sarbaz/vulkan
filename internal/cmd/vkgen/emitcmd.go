@@ -262,8 +262,9 @@ func (e *emitter) kinds(f vkFn) string {
 // argKind is how ccall places an argument of Go type t: its Kind constant, by
 // name. A float is marked as one; any other argument's kind is its size, as
 // layoutOf has it, so a bitmask is four bytes or eight whatever its category.
-// A type with no layout, or a size no integer kind has, would be a struct
-// passed by value, which no Vulkan command takes; that panics rather than guess.
+// It panics, rather than guess, on a type layoutOf does not know or whose size
+// no integer kind has: anything but 1, 2, 4 or 8 bytes. It does not look for a
+// struct passed by value, which no Vulkan command takes.
 func (e *emitter) argKind(t string) string {
 	switch t {
 	case "float32":
