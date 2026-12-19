@@ -206,12 +206,14 @@ go run ./internal/cmd/vkgen -fetch   # fetch the latest registry, then regenerat
 go test -tags vklayout .             # check every layout and bitfield against the SDK headers
 ```
 
-The layout check needs cgo and the Vulkan SDK headers, on Linux or macOS
-(`CGO_CFLAGS=-I...` if they are not in a default include path). Each struct is
-compiled under its extension's spec version, so an SDK older than the registry
-skips what it has never heard of and says how many it skipped. Every platform's
-structs are checked on any machine: the window-system types are declared to C
-with the same sizes this binding gives them.
+The layout check needs cgo and Vulkan headers that match the vendored
+`vk.xml`, on Linux or macOS (`CGO_CFLAGS=-I...` if they are not in a default
+include path). CI fetches the Khronos Vulkan-Headers tag of that exact version
+and checks that its `registry/vk.xml` is the vendored one. Older headers can
+fail to compile: against Ubuntu 24.04's 1.3.275, `layout_cgo.go` has 23
+undeclared types. Every platform's structs are checked on any machine: the
+window-system types are declared to C with the same sizes this binding gives
+them.
 
 ## License
 
