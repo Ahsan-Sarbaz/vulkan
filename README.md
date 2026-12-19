@@ -210,14 +210,23 @@ go run ./internal/cmd/vkgen -fetch   # fetch the latest registry, then regenerat
 go test -tags vklayout .             # check every layout and bitfield against the SDK headers
 ```
 
-The layout check needs cgo and Vulkan headers that match the vendored
-`vk.xml`, on Linux or macOS (`CGO_CFLAGS=-I...` if they are not in a default
-include path). CI fetches the Khronos Vulkan-Headers tag of that exact version
-and checks that its `registry/vk.xml` is the vendored one. Older headers can
-fail to compile: against Ubuntu 24.04's 1.3.275, `layout_cgo.go` has 23
-undeclared types. Every platform's structs are checked on any machine: the
-window-system types are declared to C with the same sizes this binding gives
-them.
+The layout check needs cgo and the Vulkan headers, on Linux or macOS
+(`CGO_CFLAGS=-I...` if they are not in a default include path). Headers older
+than the vendored `vk.xml` work: each struct is compiled only under a core
+version, or an extension at the registry's spec version, whose `<require>`
+names that struct itself, so an older SDK skips what it does not declare and
+the test logs how many it skipped. A struct promoted to a new name waits for
+the extension that introduced the name, not the one its old name came from. The
+registry does not say at which revision of an extension a struct appeared, so
+an SDK that has an extension at an older revision skips all of its structs: the
+count is an upper bound on what the SDK lacks. Against Ubuntu 24.04's 1.3.275
+headers the check covers 902 structs and skips 555; against Debian 12's
+1.3.239, 757 and 700. Headers that match the registry skip none: CI fetches the
+Khronos Vulkan-Headers tag of the vendored version, checks that its
+`registry/vk.xml` is the vendored one and that nothing is skipped, and also
+runs the check against Ubuntu's own `libvulkan-dev`. Every platform's structs
+are checked on any machine: the window-system types are declared to C with the
+same sizes this binding gives them.
 
 ## License
 
