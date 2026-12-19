@@ -305,12 +305,13 @@ type featureSet struct {
 	// extensions name it, core first.
 	typeOrder []string
 	// typeGuard is, for every required type, the C conditions under which the
-	// installed headers declare it by that name, one for each feature or
-	// extension whose <require> names it: the feature macro for a core type,
-	// and for an extension type its macro plus the spec version the registry
-	// describes. The layout check compiles against whatever SDK is installed,
-	// and a vendored registry is routinely newer than any released one, so the
-	// check has to skip what the headers have never heard of rather than fail.
+	// installed headers should declare it by that name, one for each <require>
+	// that names it: the feature macro for a core type, for an extension type
+	// its macro plus the spec version the registry describes, and for a block
+	// with a depends attribute that expression too. The layout check compiles
+	// against whatever SDK is installed, and a vendored registry is routinely
+	// newer than any released one, so the check has to skip what the headers
+	// have never heard of rather than fail.
 	typeGuard map[string][]string
 	versionOf map[string]string
 	// extensions is every extension generated in, in registry order.
@@ -414,8 +415,12 @@ func (r *registry) resolve(api string, maxVersion float64, wantExt []string, all
 			// Guarded by version rather than by feature name: the registry
 			// splits a version into features (VK_BASE_VERSION_1_3,
 			// VK_GRAPHICS_VERSION_1_3) that a header does not define.
+			guard, err := requireGuard("defined(VK_VERSION_"+strings.ReplaceAll(f.Number, ".", "_")+")", rq)
+			if err != nil {
+				return nil, fmt.Errorf("%s: %w", f.Name, err)
+			}
 			for _, t := range rq.Type {
-				useType(t.Name, "defined(VK_VERSION_"+strings.ReplaceAll(f.Number, ".", "_")+")")
+				useType(t.Name, guard)
 			}
 			for _, c := range rq.Command {
 				if _, ok := wantCmd[c.Name]; !ok {
@@ -439,10 +444,13 @@ func (r *registry) resolve(api string, maxVersion float64, wantExt []string, all
 		}
 		fs.extensions = append(fs.extensions, ex.Name)
 		num, _ := strconv.Atoi(ex.Number)
-		guard := extGuard(ex)
 		for _, rq := range ex.Require {
 			if rq.API != "" && !apiMatches(rq.API, api) {
 				continue
+			}
+			guard, err := requireGuard(extGuard(ex), rq)
+			if err != nil {
+				return nil, fmt.Errorf("%s: %w", ex.Name, err)
 			}
 			for _, t := range rq.Type {
 				useType(t.Name, guard)
@@ -505,10 +513,11 @@ func (r *registry) resolve(api string, maxVersion float64, wantExt []string, all
 	return fs, nil
 }
 
-// extGuard is the condition under which a header declares everything the
-// registry says this extension has. A struct added in a later revision bumps
-// the spec version, so a header with the extension at an older revision is
-// skipped rather than failing to compile.
+// extGuard is the condition under which a header should declare everything
+// the registry says this extension has. By the registry's convention a struct
+// added in a later revision bumps the spec version, so a header with the
+// extension at an older revision is skipped rather than failing to compile.
+// computeGuards names where the convention has not held.
 func extGuard(ex xextension) string {
 	g := "defined(" + ex.Name + ")"
 	for _, rq := range ex.Require {
@@ -519,6 +528,83 @@ func extGuard(ex xextension) string {
 		}
 	}
 	return g
+}
+
+// requireGuard is the condition under which a header declares what one
+// <require> block names: that of its feature or extension and, for a block
+// with a depends attribute, the depends expression too. Such a block is an
+// interaction with another version or extension, and the registry adds one
+// when that other one appears, without bumping the spec version of the
+// extension it sits in: VK_AMD_mixed_attachment_samples' block for
+// VK_KHR_dynamic_rendering, with VkAttachmentSampleCountInfoAMD, arrived in
+// 1.2.197 and the extension stayed at version 1. A header without the
+// dependency predates the block.
+func requireGuard(guard string, rq xrequire) (string, error) {
+	if rq.Depends == "" || len(rq.Type) == 0 {
+		return guard, nil
+	}
+	d, err := dependsGuard(rq.Depends)
+	if err != nil {
+		return "", err
+	}
+	return guard + " && (" + d + ")", nil
+}
+
+// dependsGuard turns a depends expression into C: ',' is or, '+' is and, and
+// parentheses group. A version or extension is its macro. A feature bit,
+// written Struct::member, is no header's business and counts as true. An
+// expression that mixes ',' and '+' without parentheses is refused rather than
+// given a precedence the registry may not mean.
+func dependsGuard(expr string) (string, error) {
+	var b strings.Builder
+	ops := []byte{0} // the operator seen at each nesting depth
+	for i := 0; i < len(expr); {
+		switch c := expr[i]; c {
+		case ' ':
+			i++
+		case '(':
+			b.WriteByte('(')
+			ops = append(ops, 0)
+			i++
+		case ')':
+			if len(ops) == 1 {
+				return "", fmt.Errorf("depends %q: unbalanced parentheses", expr)
+			}
+			b.WriteByte(')')
+			ops = ops[:len(ops)-1]
+			i++
+		case ',', '+':
+			if top := ops[len(ops)-1]; top != 0 && top != c {
+				return "", fmt.Errorf("depends %q: ',' and '+' mixed without parentheses", expr)
+			}
+			ops[len(ops)-1] = c
+			if c == ',' {
+				b.WriteString(" || ")
+			} else {
+				b.WriteString(" && ")
+			}
+			i++
+		default:
+			j := i
+			for j < len(expr) && !strings.ContainsRune(" (),+", rune(expr[j])) {
+				j++
+			}
+			term := expr[i:j]
+			switch {
+			case strings.Contains(term, "::"):
+				b.WriteString("1")
+			case strings.HasPrefix(term, "VK"):
+				b.WriteString("defined(" + term + ")")
+			default:
+				return "", fmt.Errorf("depends %q: unknown term %q", expr, term)
+			}
+			i = j
+		}
+	}
+	if len(ops) != 1 {
+		return "", fmt.Errorf("depends %q: unbalanced parentheses", expr)
+	}
+	return b.String(), nil
 }
 
 func apiMatches(attr, api string) bool {

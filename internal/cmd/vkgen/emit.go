@@ -522,14 +522,24 @@ func (e *emitter) packBitfields(sd *structDef, run []xmember) error {
 }
 
 // computeGuards gives every emitted struct a C condition under which the
-// installed headers are sure to declare it by its own name, so the layout check
+// installed headers should declare it by its own name, so the layout check
 // compiles against an SDK older than the vendored registry and skips what that
 // SDK lacks.
 //
-// What says so is a <require> that names the struct itself. A header that has
-// that feature, or that extension at the spec version the registry gives it,
-// declares everything the registry has it require. Any one of them will do, so
-// the guard is their disjunction.
+// The evidence is a <require> that names the struct itself: its core version,
+// or its extension at the spec version the registry gives it, and for a block
+// with a depends attribute the dependency too (requireGuard). Any one of them
+// will do, so the guard is their disjunction.
+//
+// That rests on an assumption the registry keeps no history to check: that a
+// version, or an extension's spec version, fixes the names its <require>
+// lists. It has known exceptions. VkPipelineCacheHeaderVersionOne joined
+// VK_VERSION_1_0's list in 1.2.184, so older headers do not compile, and
+// 1.3.215 renamed VkPhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT
+// to its AMD name in place, with no alias and no spec bump, so 1.3.214 does
+// not either. Generated from the v1.4.366 registry and compiled against every
+// Khronos Vulkan-Headers tag from v1.2.131 to v1.4.372, the check compiles
+// from v1.2.184 on, except v1.3.214.
 //
 // A <require> that names only an alias says nothing about an older header.
 // When a struct is promoted, as VK_NV_copy_memory_indirect's were to
@@ -544,8 +554,10 @@ func (e *emitter) packBitfields(sd *structDef, run []xmember) error {
 // another struct's member, is checked only by headers at least as new as the
 // registry, where whatever declares its alias or its container declares it
 // too. The registry does not say when its name appeared, and a guess is a
-// compile error on the first SDK that proves it wrong.
-func (e *emitter) computeGuards() {
+// compile error on the first SDK that proves it wrong. A registry with no
+// VK_HEADER_VERSION to compare against is an error. The vendored registry has
+// no such struct.
+func (e *emitter) computeGuards() error {
 	e.guard = map[string]string{}
 	isStruct := func(vk string) bool {
 		sd, ok := e.structs[trimVk(vk)]
@@ -559,9 +571,18 @@ func (e *emitter) computeGuards() {
 		}
 	}
 
-	current := fmt.Sprintf("VK_HEADER_VERSION >= %d", e.reg.headerVersion(e.api))
+	hv := e.reg.headerVersion(e.api)
+	current := fmt.Sprintf("VK_HEADER_VERSION >= %d", hv)
+	var err error
 	inherit := func(vk, g string) {
 		if _, ok := e.guard[vk]; ok || !isStruct(vk) {
+			return
+		}
+		if hv == 0 {
+			// VK_HEADER_VERSION >= 0 would hold for any header.
+			if err == nil {
+				err = fmt.Errorf("%s: no <require> names it, and the registry has no VK_HEADER_VERSION to check it under", vk)
+			}
 			return
 		}
 		if !strings.HasSuffix(g, current) {
@@ -595,6 +616,7 @@ func (e *emitter) computeGuards() {
 			}
 		}
 	}
+	return err
 }
 
 // anyOf is the C disjunction of one or more conditions.

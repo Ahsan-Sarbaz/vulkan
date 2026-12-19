@@ -37,13 +37,37 @@ func guardEmitter(t *testing.T) *emitter {
 	if err := e.buildStructs(); err != nil {
 		t.Fatal(err)
 	}
-	e.computeGuards()
+	if err := e.computeGuards(); err != nil {
+		t.Fatal(err)
+	}
 	return e
 }
 
-// guardMacro is the feature or extension macro each alternative of a guard
-// tests first.
-var guardMacro = regexp.MustCompile(`(?:^\(?|\|\| \()defined\((VK_\w+)\)`)
+// firstMacro is the macro a guard alternative tests first: its feature's or
+// extension's.
+var firstMacro = regexp.MustCompile(`defined\((VK_\w+)\)`)
+
+// alternatives splits a guard at its top-level ||, which anyOf puts between
+// one condition per <require>; a depends expression's || is parenthesized.
+func alternatives(g string) []string {
+	var out []string
+	depth, start := 0, 0
+	for i := 0; i < len(g); i++ {
+		switch g[i] {
+		case '(':
+			depth++
+		case ')':
+			depth--
+		case '|':
+			if depth == 0 && strings.HasPrefix(g[i:], "||") {
+				out = append(out, strings.TrimSpace(g[start:i]))
+				start = i + 2
+				i++
+			}
+		}
+	}
+	return append(out, strings.TrimSpace(g[start:]))
+}
 
 // A struct is compiled only under a feature or extension whose <require> names
 // the struct itself. One that names only an alias does not declare it in a
@@ -83,24 +107,57 @@ func TestGuardsNameTheStructItself(t *testing.T) {
 	for _, sd := range e.structs {
 		g := e.guard[sd.VkName]
 		if strings.Contains(g, "VK_HEADER_VERSION") {
-			continue // no <require> names it; checked by current headers only
+			// The fallback checks a struct only against headers as new as the
+			// registry, so one landing here is skipped by every older SDK.
+			t.Errorf("%s: no <require> names it, so it falls back to %q", sd.VkName, g)
+			continue
 		}
-		ms := guardMacro.FindAllStringSubmatch(g, -1)
-		if len(ms) == 0 {
-			t.Errorf("%s: guard %q names no feature or extension", sd.VkName, g)
-		}
-		for _, m := range ms {
+		macros := map[string]bool{}
+		for _, alt := range alternatives(g) {
+			m := firstMacro.FindStringSubmatch(alt)
+			if m == nil {
+				t.Errorf("%s: guard alternative %q names no feature or extension", sd.VkName, alt)
+				continue
+			}
 			if !requires[sd.VkName][m[1]] {
 				t.Errorf("%s: guarded on %s, whose <require> does not name it", sd.VkName, m[1])
 			}
+			macros[m[1]] = true
 		}
-		if len(ms) != len(requires[sd.VkName]) {
-			t.Errorf("%s: guard %q has %d alternatives, %d features and extensions require it",
-				sd.VkName, g, len(ms), len(requires[sd.VkName]))
+		if len(macros) != len(requires[sd.VkName]) {
+			t.Errorf("%s: guard %q names %d features and extensions, %d require it",
+				sd.VkName, g, len(macros), len(requires[sd.VkName]))
 		}
 	}
-	if g := e.guard["VkCopyMemoryIndirectCommandKHR"]; !strings.HasPrefix(g, "defined(VK_KHR_copy_memory_indirect)") {
-		t.Errorf("VkCopyMemoryIndirectCommandKHR: guard %q, want VK_KHR_copy_memory_indirect's", g)
+	for vk, want := range map[string]string{
+		"VkCopyMemoryIndirectCommandKHR": "defined(VK_KHR_copy_memory_indirect) && ",
+		// A depends= block is guarded on its dependency too.
+		"VkAttachmentSampleCountInfoAMD": "defined(VK_AMD_mixed_attachment_samples) && ",
+	} {
+		if g := e.guard[vk]; !strings.HasPrefix(g, want) {
+			t.Errorf("%s: guard %q, want it to start %q", vk, g, want)
+		}
+	}
+	if g := e.guard["VkAttachmentSampleCountInfoAMD"]; !strings.HasSuffix(g, " && (defined(VK_VERSION_1_3) || defined(VK_KHR_dynamic_rendering))") {
+		t.Errorf("VkAttachmentSampleCountInfoAMD: guard %q does not require dynamic rendering", g)
+	}
+}
+
+func TestDependsGuard(t *testing.T) {
+	for expr, want := range map[string]string{
+		"VK_VERSION_1_1": "defined(VK_VERSION_1_1)",
+		"VK_VERSION_1_3,VK_KHR_dynamic_rendering": "defined(VK_VERSION_1_3) || defined(VK_KHR_dynamic_rendering)",
+		"VK_EXT_a+(VK_VERSION_1_3,VK_KHR_b)":      "defined(VK_EXT_a) && (defined(VK_VERSION_1_3) || defined(VK_KHR_b))",
+		"VkPhysicalDeviceFoo::bar,VK_EXT_a":       "1 || defined(VK_EXT_a)",
+	} {
+		if got, err := dependsGuard(expr); err != nil || got != want {
+			t.Errorf("dependsGuard(%q) = %q, %v; want %q", expr, got, err, want)
+		}
+	}
+	for _, expr := range []string{"VK_A,VK_B+VK_C", "(VK_A", "VK_A)", "feature"} {
+		if got, err := dependsGuard(expr); err == nil {
+			t.Errorf("dependsGuard(%q) = %q, want an error", expr, got)
+		}
 	}
 }
 
@@ -127,8 +184,15 @@ func TestGuardWithoutRequire(t *testing.T) {
 			"Member":     {VkName: "VkMember", Fields: []fieldDef{{Name: "X", Type: "uint32", CName: "x"}}},
 		},
 	}
+	// Without a VK_HEADER_VERSION the fallback would be ">= 0", true of every
+	// header, so it is an error.
+	if err := e.computeGuards(); err == nil {
+		t.Error("no VK_HEADER_VERSION in the registry, and no error")
+	}
 	e.reg.Types.Type = []xtype{{Category: "define", InnerXML: "#define <name>VK_HEADER_VERSION</name> 366"}}
-	e.computeGuards()
+	if err := e.computeGuards(); err != nil {
+		t.Fatal(err)
+	}
 	for vk, want := range map[string]string{
 		"VkHolder":     "(defined(VK_EXT_a)) || (defined(VK_EXT_b))",
 		"VkNewNameKHR": "(defined(VK_EXT_old)) && VK_HEADER_VERSION >= 366",

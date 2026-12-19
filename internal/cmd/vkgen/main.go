@@ -135,7 +135,9 @@ func main() {
 	if err := e.buildStructs(); err != nil {
 		log.Fatalf("structs: %v", err)
 	}
-	e.computeGuards()
+	if err := e.computeGuards(); err != nil {
+		log.Fatalf("layout guards: %v", err)
+	}
 
 	fns := make([]vkFn, 0, len(fs.commands))
 	var byLevel [3]int
