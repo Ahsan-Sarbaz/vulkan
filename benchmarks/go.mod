@@ -19,5 +19,3 @@ require (
 )
 
 replace sarbaz.dev/vulkan => ../
-
-replace sarbaz.dev/ccall => ../../ccall
