@@ -325,7 +325,13 @@ func (e *emitter) emitTypes() ([]byte, error) {
 	block("// Video-codec enums that Vulkan structs embed by value. They are declared in\n"+
 		"// the video headers rather than the registry, and are four-byte C enums; their\n"+
 		"// values are in the Vulkan Video specification.", std)
-	block("// Callback types. A Go function reaches one through purego.NewCallback.", fps)
+	block("// Callback types. A Go function reaches one through purego.NewCallback, and\n"+
+		"// then runs on the stack of the goroutine whose Vulkan call reached it. If it\n"+
+		"// grows that stack, as purego's callback path can by itself, that call's\n"+
+		"// result and out-parameters are written into freed memory, and its structs\n"+
+		"// on the stack are read from it. The generated wrappers keep the result on\n"+
+		"// the stack, so no call through them is safe from a Go callback; see the\n"+
+		"// README's Pointer rules.", fps)
 
 	// Structs and unions.
 	names := make([]string, 0, len(e.structs))

@@ -99,11 +99,20 @@ callbacks. Keep what that points to outside the Go heap, or pin it with
 `runtime.Pinner`, for as long as Vulkan may use it.
 
 A Go function Vulkan calls, such as a debug messenger written in Go, runs on
-the stack of the goroutine that made the Vulkan call, while that call is still
-in progress. If the callback grows that stack, the stack moves, and the call's
-result and any out-parameter on that stack are lost: they are written to
-memory the goroutine no longer uses. Keep such a callback small, and hand any
-real work to another goroutine.
+the calling goroutine's stack during the Vulkan call. If that stack grows, the
+runtime copies it and frees the old one, and purego's callback path, a reflect
+call, can grow it by itself. The generated wrappers keep the call's
+`ccall.Frame` on that stack, so when C returns, the trampoline writes the
+result into freed memory the runtime may already have handed to another
+goroutine, and C writes any out-parameter on that stack there too. That is
+silent memory corruption, not just a lost value. A struct on that stack that
+the driver reads after the callback is read from freed memory as well. Keeping
+the callback small guarantees nothing.
+
+Putting a call's structs and out-parameters on the heap does not make it safe,
+since the `Frame` the result is written to is still on the stack. What is safe
+is no Go callback in any Vulkan call made through this binding: no debug
+messenger, allocation callback or other `PFN` type written in Go.
 
 ## Performance
 

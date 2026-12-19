@@ -684,7 +684,13 @@ type (
 	StdVideoVP9Profile     int32
 )
 
-// Callback types. A Go function reaches one through purego.NewCallback.
+// Callback types. A Go function reaches one through purego.NewCallback, and
+// then runs on the stack of the goroutine whose Vulkan call reached it. If it
+// grows that stack, as purego's callback path can by itself, that call's
+// result and out-parameters are written into freed memory, and its structs
+// on the stack are read from it. The generated wrappers keep the result on
+// the stack, so no call through them is safe from a Go callback; see the
+// README's Pointer rules.
 type (
 	PFNAllocationFunction             uintptr
 	PFNDebugReportCallbackEXT         uintptr
