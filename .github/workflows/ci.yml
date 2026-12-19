@@ -60,7 +60,8 @@ jobs:
       # The layout check compiles every struct, union and bitfield against the
       # Khronos headers of the registry version vkgen generated from, so none
       # is skipped as one an older SDK does not declare. The registry holds
-      # Vulkan's VK_HEADER_VERSION first and Vulkan SC's after it.
+      # Vulkan's VK_HEADER_VERSION first and Vulkan SC's after it. The tag's
+      # own registry must be the vendored one, byte for byte.
       - name: fetch the Vulkan headers of the vendored registry
         run: |
           xml=internal/cmd/vkgen/vk.xml
@@ -68,10 +69,19 @@ jobs:
           patch=$(grep -m1 '<name>VK_HEADER_VERSION</name>' "$xml" | sed 's|.*</name> \([0-9]*\)<.*|\1|')
           git -c advice.detachedHead=false clone --quiet --depth 1 --branch "v1.$minor.$patch" \
             https://github.com/KhronosGroup/Vulkan-Headers "$RUNNER_TEMP/Vulkan-Headers"
+          cmp "$xml" "$RUNNER_TEMP/Vulkan-Headers/registry/vk.xml" ||
+            { echo "::error::$xml is not Vulkan-Headers v1.$minor.$patch's registry/vk.xml"; exit 1; }
       - name: layouts
         env:
           CGO_ENABLED: "1"
-        run: CGO_CFLAGS="-I$RUNNER_TEMP/Vulkan-Headers/include" go test -v -tags vklayout .
+        run: |
+          CGO_CFLAGS="-I$RUNNER_TEMP/Vulkan-Headers/include" go test -v -tags vklayout . 2>&1 | tee layout.log
+          for test in TestStructLayout TestBitfields; do
+            grep -q "^--- PASS: $test (" layout.log ||
+              { echo "::error::no '--- PASS: $test', so it skipped or did not run"; exit 1; }
+          done
+          grep -q '; skipped 0 this SDK does not declare$' layout.log ||
+            { echo "::error::the layout check skipped structs the headers should declare"; exit 1; }
 
   test:
     name: test (${{ matrix.os }})
