@@ -109,10 +109,14 @@ silent memory corruption, not just a lost value. A struct on that stack that
 the driver reads after the callback is read from freed memory as well. Keeping
 the callback small guarantees nothing.
 
-Putting a call's structs and out-parameters on the heap does not make it safe,
-since the `Frame` the result is written to is still on the stack. What is safe
-is no Go callback in any Vulkan call made through this binding: no debug
-messenger, allocation callback or other `PFN` type written in Go.
+On windows/amd64 ccall makes the call through `syscall.SyscallN`, which keeps
+the result on the runtime's M rather than the goroutine stack, so the result
+survives there, but structs and out-parameters on the stack are still read and
+written in freed memory. Elsewhere, putting a call's structs and
+out-parameters on the heap does not make it safe, since the `Frame` the result
+is written to is still on the stack. So the rule on every platform is no Go
+callback in any Vulkan call made through this binding: no debug messenger,
+allocation callback or other `PFN` type written in Go.
 
 ## Performance
 

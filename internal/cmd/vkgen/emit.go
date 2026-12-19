@@ -328,10 +328,11 @@ func (e *emitter) emitTypes() ([]byte, error) {
 	block("// Callback types. A Go function reaches one through purego.NewCallback, and\n"+
 		"// then runs on the stack of the goroutine whose Vulkan call reached it. If it\n"+
 		"// grows that stack, as purego's callback path can by itself, that call's\n"+
-		"// result and out-parameters are written into freed memory, and its structs\n"+
-		"// on the stack are read from it. The generated wrappers keep the result on\n"+
-		"// the stack, so no call through them is safe from a Go callback; see the\n"+
-		"// README's Pointer rules.", fps)
+		"// result and out-parameters on the stack are written into freed memory, and\n"+
+		"// its structs on the stack are read from it. The generated wrappers keep the\n"+
+		"// result on the stack everywhere but windows/amd64, where syscall.SyscallN\n"+
+		"// keeps it off, and stack structs and out-parameters are a hazard there too,\n"+
+		"// so the rule is no Go callback at all; see the README's Pointer rules.", fps)
 
 	// Structs and unions.
 	names := make([]string, 0, len(e.structs))

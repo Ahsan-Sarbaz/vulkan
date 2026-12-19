@@ -687,10 +687,11 @@ type (
 // Callback types. A Go function reaches one through purego.NewCallback, and
 // then runs on the stack of the goroutine whose Vulkan call reached it. If it
 // grows that stack, as purego's callback path can by itself, that call's
-// result and out-parameters are written into freed memory, and its structs
-// on the stack are read from it. The generated wrappers keep the result on
-// the stack, so no call through them is safe from a Go callback; see the
-// README's Pointer rules.
+// result and out-parameters on the stack are written into freed memory, and
+// its structs on the stack are read from it. The generated wrappers keep the
+// result on the stack everywhere but windows/amd64, where syscall.SyscallN
+// keeps it off, and stack structs and out-parameters are a hazard there too,
+// so the rule is no Go callback at all; see the README's Pointer rules.
 type (
 	PFNAllocationFunction             uintptr
 	PFNDebugReportCallbackEXT         uintptr
