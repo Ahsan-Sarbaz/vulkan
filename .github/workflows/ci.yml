@@ -14,6 +14,22 @@ defaults:
     shell: bash
 
 jobs:
+  # gofmt by the go.mod toolchain's gofmt, and staticcheck, as ccall's make
+  # check runs them.
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: gofmt
+        run: |
+          out=$("$(go env GOROOT)/bin/gofmt" -l .)
+          [ -z "$out" ] || { echo "::error::gofmt needed:"; echo "$out"; exit 1; }
+      - name: staticcheck
+        run: go run honnef.co/go/tools/cmd/staticcheck@v0.8.2 ./...
+
   cross-vet:
     runs-on: ubuntu-latest
     steps:
