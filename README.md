@@ -38,14 +38,18 @@ if missing := vulkan.MissingBelow(1.3); len(missing) > 0 {
 }
 ```
 
-`Load` tries `$VULKAN_LIBRARY` first. After it, Linux has `libvulkan.so.1`, then
-`libvulkan.so`, and Windows `vulkan-1.dll`, then the one in `$VULKAN_SDK\Bin`.
-On macOS it looks for `libvulkan.1.dylib` in `$VULKAN_SDK/lib`, by bare name, in
-the app bundle's `Frameworks`, in `/usr/local/lib` and in `/opt/homebrew/lib`,
-then for MoltenVK on its own in the same places. It returns the name it opened.
-On Windows the bare `vulkan-1.dll` goes through the DLL search order, which
-looks in the program's own directory before the system's, so set
-`VULKAN_LIBRARY` to a full path to pin it.
+With `$VULKAN_LIBRARY` unset, `Load` tries `libvulkan.so.1`, then
+`libvulkan.so` on Linux, and `vulkan-1.dll`, then the one in `$VULKAN_SDK\Bin`
+on Windows. On macOS it looks for `libvulkan.1.dylib` in `$VULKAN_SDK/lib`, by
+bare name, in the app bundle's `Frameworks`, in `/usr/local/lib` and in
+`/opt/homebrew/lib`, then for MoltenVK on its own in the same places. It returns
+the name it opened. A bare name goes through the system's search, which on
+Windows looks in the program's own directory before the system's, and on macOS
+in the current directory.
+
+Set `$VULKAN_LIBRARY` to a full path to load that library and no other. If it
+does not open, or has no `vkGetInstanceProcAddr`, `Load` returns an error naming
+it and tries nothing else.
 
 A windowing library that already loaded Vulkan, such as GLFW, can hand its own
 `vkGetInstanceProcAddr` to `Init` instead of calling `Load`.

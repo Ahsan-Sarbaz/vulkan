@@ -14,7 +14,9 @@ import (
 // it appears in the list below. Check Supported or MissingBelow afterwards, as
 // after Init.
 //
-// $VULKAN_LIBRARY, when set, is tried first. Then:
+// $VULKAN_LIBRARY, when set, is the only library Load tries: if it does not
+// open, or has no vkGetInstanceProcAddr, Load returns an error naming it and
+// tries nothing else. Otherwise:
 //
 //   - Linux and the other unix systems: libvulkan.so.1, then libvulkan.so.
 //   - macOS: libvulkan.1.dylib in $VULKAN_SDK/lib, by its bare name, in the
@@ -34,8 +36,10 @@ import (
 // the current directory and PATH. vulkan-1.dll is not one of the KnownDLLs
 // Windows always takes from the system directory, so a vulkan-1.dll beside the
 // program is loaded ahead of the system's, and where no Vulkan runtime is
-// installed, one in the current directory or on PATH is loaded. Set
-// VULKAN_LIBRARY to a full path to load a particular one.
+// installed, one in the current directory or on PATH is loaded. On macOS dyld
+// looks for a bare name in the current directory, so a libvulkan.1.dylib there
+// is loaded ahead of those in /usr/local/lib and /opt/homebrew/lib. Set
+// VULKAN_LIBRARY to a full path to load that library and no other.
 //
 // The library stays loaded for the life of the program. A program that
 // already has a vkGetInstanceProcAddr, from a windowing library such as GLFW,
@@ -69,18 +73,21 @@ func load(names []string) (string, error) {
 // $VULKAN_LIBRARY and sdk $VULKAN_SDK. Paths are built for goos, not the
 // machine running this, so the list for every platform can be tested on any.
 //
-// On macOS the SDK's loader comes first, since setting VULKAN_SDK asks for it.
-// On Windows the bare vulkan-1.dll does, which finds the Vulkan runtime
-// installed in the system directory, the one GPU drivers keep current.
+// A lib that is set is the whole list: a library asked for by name is not
+// swapped for another when it fails to load. On macOS the SDK's loader comes
+// first, since setting VULKAN_SDK asks for it. On Windows the bare vulkan-1.dll
+// does, which finds the Vulkan runtime installed in the system directory, the
+// one GPU drivers keep current. Windows takes either slash as a separator, so
+// sdk's slashes become backslashes before it is checked and joined.
 func loaderNames(goos, sdk, lib string) []string {
-	var names []string
 	if lib != "" {
-		names = append(names, lib)
+		return []string{lib}
 	}
+	var names []string
 	switch goos {
 	case "windows":
 		names = append(names, "vulkan-1.dll")
-		if windowsAbs(sdk) {
+		if sdk = strings.ReplaceAll(sdk, "/", `\`); windowsAbs(sdk) {
 			names = append(names, sdk+`\Bin\vulkan-1.dll`)
 		}
 	case "darwin":
@@ -97,13 +104,12 @@ func loaderNames(goos, sdk, lib string) []string {
 	return names
 }
 
-// windowsAbs reports whether p is an absolute Windows path: a drive letter, a
-// colon and a separator, or a UNC path's two leading separators. Windows takes
-// either slash as a separator.
+// windowsAbs reports whether p, its separators backslashes, is an absolute
+// Windows path: a drive letter, a colon and a backslash, or a UNC path's two
+// leading backslashes.
 func windowsAbs(p string) bool {
-	sep := func(c byte) bool { return c == '\\' || c == '/' }
-	if len(p) >= 2 && sep(p[0]) && sep(p[1]) {
+	if strings.HasPrefix(p, `\\`) {
 		return true
 	}
-	return len(p) >= 3 && ('A' <= p[0] && p[0] <= 'Z' || 'a' <= p[0] && p[0] <= 'z') && p[1] == ':' && sep(p[2])
+	return len(p) >= 3 && ('A' <= p[0] && p[0] <= 'Z' || 'a' <= p[0] && p[0] <= 'z') && p[1] == ':' && p[2] == '\\'
 }
