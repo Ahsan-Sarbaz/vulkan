@@ -1515,8 +1515,10 @@ func TestStructLayout(t *testing.T) {
 	checked, skipped, fields := 0, 0, 0
 	for _, c := range cs {
 		if c.Size == 0 {
-			// The installed SDK predates this struct. The registry is vendored
-			// and routinely newer, so this is expected.
+			// The installed SDK predates this struct, or has its extension at
+			// an older revision than the registry, which is not sure to
+			// declare it. The registry is vendored and routinely newer, so
+			// this is expected.
 			skipped++
 			continue
 		}

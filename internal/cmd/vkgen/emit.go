@@ -521,19 +521,51 @@ func (e *emitter) packBitfields(sd *structDef, run []xmember) error {
 	return nil
 }
 
-// computeGuards gives every emitted struct the condition the installed headers
-// declare it under. A struct reached only as another's member is named in no
-// <require>, so it inherits the guard of the first struct that contains it --
-// it is declared in that header block.
+// computeGuards gives every emitted struct a C condition under which the
+// installed headers are sure to declare it by its own name, so the layout check
+// compiles against an SDK older than the vendored registry and skips what that
+// SDK lacks.
+//
+// What says so is a <require> that names the struct itself. A header that has
+// that feature, or that extension at the spec version the registry gives it,
+// declares everything the registry has it require. Any one of them will do, so
+// the guard is their disjunction.
+//
+// A <require> that names only an alias says nothing about an older header.
+// When a struct is promoted, as VK_NV_copy_memory_indirect's were to
+// VK_KHR_copy_memory_indirect and VK_EXT_robustness2's to VK_KHR_robustness2,
+// the registry gives the definition to the new name and keeps the old one as
+// an alias, which the old extension still requires at the same spec version. A
+// header from before the promotion has that extension and only the old name.
+// Guarding the new name on the old extension is what failed to compile against
+// Ubuntu 24.04's 1.3.275 headers, on 23 structs.
+//
+// So a struct that no <require> names, reached only through an alias or as
+// another struct's member, is checked only by headers at least as new as the
+// registry, where whatever declares its alias or its container declares it
+// too. The registry does not say when its name appeared, and a guess is a
+// compile error on the first SDK that proves it wrong.
 func (e *emitter) computeGuards() {
 	e.guard = map[string]string{}
+	isStruct := func(vk string) bool {
+		sd, ok := e.structs[trimVk(vk)]
+		return ok && sd.VkName == vk
+	}
 	var queue []string
-	visit := func(vk, g string) {
-		if _, ok := e.guard[vk]; ok {
+	for _, n := range e.fs.typeOrder {
+		if isStruct(n) {
+			e.guard[n] = anyOf(e.fs.typeGuard[n])
+			queue = append(queue, n)
+		}
+	}
+
+	current := fmt.Sprintf("VK_HEADER_VERSION >= %d", e.reg.headerVersion(e.api))
+	inherit := func(vk, g string) {
+		if _, ok := e.guard[vk]; ok || !isStruct(vk) {
 			return
 		}
-		if _, ok := e.structs[trimVk(vk)]; !ok {
-			return
+		if !strings.HasSuffix(g, current) {
+			g = "(" + g + ") && " + current
 		}
 		e.guard[vk] = g
 		queue = append(queue, vk)
@@ -543,7 +575,9 @@ func (e *emitter) computeGuards() {
 		for e.conv.alias[t] != "" {
 			t = e.conv.alias[t]
 		}
-		visit(t, e.fs.typeGuard[n])
+		if t != n {
+			inherit(t, anyOf(e.fs.typeGuard[n]))
+		}
 	}
 	for len(queue) > 0 {
 		vk := queue[0]
@@ -557,10 +591,18 @@ func (e *emitter) computeGuards() {
 				t = t[i+1:]
 			}
 			if sd, ok := e.structs[t]; ok {
-				visit(sd.VkName, e.guard[vk])
+				inherit(sd.VkName, e.guard[vk])
 			}
 		}
 	}
+}
+
+// anyOf is the C disjunction of one or more conditions.
+func anyOf(conds []string) string {
+	if len(conds) == 1 {
+		return conds[0]
+	}
+	return "(" + strings.Join(conds, ") || (") + ")"
 }
 
 // arrayDims turns "[VK_UUID_SIZE]" or "[2][4]" into a Go array prefix.

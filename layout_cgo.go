@@ -595,7 +595,7 @@ static size_t vkgen_size_VkAccelerationStructureVersionInfoKHR(void) { return 0;
 static size_t vkgen_align_VkAccelerationStructureVersionInfoKHR(void) { return 0; }
 static void vkgen_off_VkAccelerationStructureVersionInfoKHR(size_t *o) { (void)o; }
 #endif
-#if defined(VK_KHR_swapchain) && defined(VK_KHR_SWAPCHAIN_SPEC_VERSION) && VK_KHR_SWAPCHAIN_SPEC_VERSION >= 70
+#if (defined(VK_KHR_swapchain) && defined(VK_KHR_SWAPCHAIN_SPEC_VERSION) && VK_KHR_SWAPCHAIN_SPEC_VERSION >= 70) || (defined(VK_KHR_device_group) && defined(VK_KHR_DEVICE_GROUP_SPEC_VERSION) && VK_KHR_DEVICE_GROUP_SPEC_VERSION >= 4)
 static size_t vkgen_size_VkAcquireNextImageInfoKHR(void) { return sizeof(VkAcquireNextImageInfoKHR); }
 static size_t vkgen_align_VkAcquireNextImageInfoKHR(void) { return _Alignof(VkAcquireNextImageInfoKHR); }
 static void vkgen_off_VkAcquireNextImageInfoKHR(size_t *o) {
@@ -1109,7 +1109,7 @@ static size_t vkgen_size_VkBindImageMemoryInfo(void) { return 0; }
 static size_t vkgen_align_VkBindImageMemoryInfo(void) { return 0; }
 static void vkgen_off_VkBindImageMemoryInfo(size_t *o) { (void)o; }
 #endif
-#if defined(VK_KHR_swapchain) && defined(VK_KHR_SWAPCHAIN_SPEC_VERSION) && VK_KHR_SWAPCHAIN_SPEC_VERSION >= 70
+#if (defined(VK_KHR_swapchain) && defined(VK_KHR_SWAPCHAIN_SPEC_VERSION) && VK_KHR_SWAPCHAIN_SPEC_VERSION >= 70) || (defined(VK_KHR_device_group) && defined(VK_KHR_DEVICE_GROUP_SPEC_VERSION) && VK_KHR_DEVICE_GROUP_SPEC_VERSION >= 4)
 static size_t vkgen_size_VkBindImageMemorySwapchainInfoKHR(void) { return sizeof(VkBindImageMemorySwapchainInfoKHR); }
 static size_t vkgen_align_VkBindImageMemorySwapchainInfoKHR(void) { return _Alignof(VkBindImageMemorySwapchainInfoKHR); }
 static void vkgen_off_VkBindImageMemorySwapchainInfoKHR(size_t *o) {
@@ -1707,7 +1707,7 @@ static size_t vkgen_size_VkBuildPartitionedAccelerationStructureInfoNV(void) { r
 static size_t vkgen_align_VkBuildPartitionedAccelerationStructureInfoNV(void) { return 0; }
 static void vkgen_off_VkBuildPartitionedAccelerationStructureInfoNV(size_t *o) { (void)o; }
 #endif
-#if defined(VK_EXT_calibrated_timestamps) && defined(VK_EXT_CALIBRATED_TIMESTAMPS_SPEC_VERSION) && VK_EXT_CALIBRATED_TIMESTAMPS_SPEC_VERSION >= 2
+#if defined(VK_KHR_calibrated_timestamps) && defined(VK_KHR_CALIBRATED_TIMESTAMPS_SPEC_VERSION) && VK_KHR_CALIBRATED_TIMESTAMPS_SPEC_VERSION >= 1
 static size_t vkgen_size_VkCalibratedTimestampInfoKHR(void) { return sizeof(VkCalibratedTimestampInfoKHR); }
 static size_t vkgen_align_VkCalibratedTimestampInfoKHR(void) { return _Alignof(VkCalibratedTimestampInfoKHR); }
 static void vkgen_off_VkCalibratedTimestampInfoKHR(size_t *o) {
@@ -2058,7 +2058,7 @@ static size_t vkgen_size_VkCoarseSampleOrderCustomNV(void) { return 0; }
 static size_t vkgen_align_VkCoarseSampleOrderCustomNV(void) { return 0; }
 static void vkgen_off_VkCoarseSampleOrderCustomNV(size_t *o) { (void)o; }
 #endif
-#if defined(VK_EXT_extended_dynamic_state3) && defined(VK_EXT_EXTENDED_DYNAMIC_STATE_3_SPEC_VERSION) && VK_EXT_EXTENDED_DYNAMIC_STATE_3_SPEC_VERSION >= 2
+#if (defined(VK_EXT_extended_dynamic_state3) && defined(VK_EXT_EXTENDED_DYNAMIC_STATE_3_SPEC_VERSION) && VK_EXT_EXTENDED_DYNAMIC_STATE_3_SPEC_VERSION >= 2) || (defined(VK_EXT_shader_object) && defined(VK_EXT_SHADER_OBJECT_SPEC_VERSION) && VK_EXT_SHADER_OBJECT_SPEC_VERSION >= 1)
 static size_t vkgen_size_VkColorBlendAdvancedEXT(void) { return sizeof(VkColorBlendAdvancedEXT); }
 static size_t vkgen_align_VkColorBlendAdvancedEXT(void) { return _Alignof(VkColorBlendAdvancedEXT); }
 static void vkgen_off_VkColorBlendAdvancedEXT(size_t *o) {
@@ -2073,7 +2073,7 @@ static size_t vkgen_size_VkColorBlendAdvancedEXT(void) { return 0; }
 static size_t vkgen_align_VkColorBlendAdvancedEXT(void) { return 0; }
 static void vkgen_off_VkColorBlendAdvancedEXT(size_t *o) { (void)o; }
 #endif
-#if defined(VK_EXT_extended_dynamic_state3) && defined(VK_EXT_EXTENDED_DYNAMIC_STATE_3_SPEC_VERSION) && VK_EXT_EXTENDED_DYNAMIC_STATE_3_SPEC_VERSION >= 2
+#if (defined(VK_EXT_extended_dynamic_state3) && defined(VK_EXT_EXTENDED_DYNAMIC_STATE_3_SPEC_VERSION) && VK_EXT_EXTENDED_DYNAMIC_STATE_3_SPEC_VERSION >= 2) || (defined(VK_EXT_shader_object) && defined(VK_EXT_SHADER_OBJECT_SPEC_VERSION) && VK_EXT_SHADER_OBJECT_SPEC_VERSION >= 1)
 static size_t vkgen_size_VkColorBlendEquationEXT(void) { return sizeof(VkColorBlendEquationEXT); }
 static size_t vkgen_align_VkColorBlendEquationEXT(void) { return _Alignof(VkColorBlendEquationEXT); }
 static void vkgen_off_VkColorBlendEquationEXT(size_t *o) {
@@ -2662,7 +2662,7 @@ static size_t vkgen_size_VkCopyImageToMemoryInfo(void) { return 0; }
 static size_t vkgen_align_VkCopyImageToMemoryInfo(void) { return 0; }
 static void vkgen_off_VkCopyImageToMemoryInfo(size_t *o) { (void)o; }
 #endif
-#if defined(VK_NV_copy_memory_indirect) && defined(VK_NV_COPY_MEMORY_INDIRECT_SPEC_VERSION) && VK_NV_COPY_MEMORY_INDIRECT_SPEC_VERSION >= 1
+#if defined(VK_KHR_copy_memory_indirect) && defined(VK_KHR_COPY_MEMORY_INDIRECT_SPEC_VERSION) && VK_KHR_COPY_MEMORY_INDIRECT_SPEC_VERSION >= 1
 static size_t vkgen_size_VkCopyMemoryIndirectCommandKHR(void) { return sizeof(VkCopyMemoryIndirectCommandKHR); }
 static size_t vkgen_align_VkCopyMemoryIndirectCommandKHR(void) { return _Alignof(VkCopyMemoryIndirectCommandKHR); }
 static void vkgen_off_VkCopyMemoryIndirectCommandKHR(size_t *o) {
@@ -2706,7 +2706,7 @@ static size_t vkgen_size_VkCopyMemoryToAccelerationStructureInfoKHR(void) { retu
 static size_t vkgen_align_VkCopyMemoryToAccelerationStructureInfoKHR(void) { return 0; }
 static void vkgen_off_VkCopyMemoryToAccelerationStructureInfoKHR(size_t *o) { (void)o; }
 #endif
-#if defined(VK_NV_copy_memory_indirect) && defined(VK_NV_COPY_MEMORY_INDIRECT_SPEC_VERSION) && VK_NV_COPY_MEMORY_INDIRECT_SPEC_VERSION >= 1
+#if defined(VK_KHR_copy_memory_indirect) && defined(VK_KHR_COPY_MEMORY_INDIRECT_SPEC_VERSION) && VK_KHR_COPY_MEMORY_INDIRECT_SPEC_VERSION >= 1
 static size_t vkgen_size_VkCopyMemoryToImageIndirectCommandKHR(void) { return sizeof(VkCopyMemoryToImageIndirectCommandKHR); }
 static size_t vkgen_align_VkCopyMemoryToImageIndirectCommandKHR(void) { return _Alignof(VkCopyMemoryToImageIndirectCommandKHR); }
 static void vkgen_off_VkCopyMemoryToImageIndirectCommandKHR(size_t *o) {
@@ -4098,7 +4098,7 @@ static size_t vkgen_size_VkDeviceAddressBindingCallbackDataEXT(void) { return 0;
 static size_t vkgen_align_VkDeviceAddressBindingCallbackDataEXT(void) { return 0; }
 static void vkgen_off_VkDeviceAddressBindingCallbackDataEXT(size_t *o) { (void)o; }
 #endif
-#if defined(VK_EXT_descriptor_heap) && defined(VK_EXT_DESCRIPTOR_HEAP_SPEC_VERSION) && VK_EXT_DESCRIPTOR_HEAP_SPEC_VERSION >= 1
+#if defined(VK_KHR_device_address_commands) && defined(VK_KHR_DEVICE_ADDRESS_COMMANDS_SPEC_VERSION) && VK_KHR_DEVICE_ADDRESS_COMMANDS_SPEC_VERSION >= 1
 static size_t vkgen_size_VkDeviceAddressRangeKHR(void) { return sizeof(VkDeviceAddressRangeKHR); }
 static size_t vkgen_align_VkDeviceAddressRangeKHR(void) { return _Alignof(VkDeviceAddressRangeKHR); }
 static void vkgen_off_VkDeviceAddressRangeKHR(size_t *o) {
@@ -4184,7 +4184,7 @@ static size_t vkgen_size_VkDeviceEventInfoEXT(void) { return 0; }
 static size_t vkgen_align_VkDeviceEventInfoEXT(void) { return 0; }
 static void vkgen_off_VkDeviceEventInfoEXT(size_t *o) { (void)o; }
 #endif
-#if defined(VK_EXT_device_fault) && defined(VK_EXT_DEVICE_FAULT_SPEC_VERSION) && VK_EXT_DEVICE_FAULT_SPEC_VERSION >= 2
+#if defined(VK_KHR_device_fault) && defined(VK_KHR_DEVICE_FAULT_SPEC_VERSION) && VK_KHR_DEVICE_FAULT_SPEC_VERSION >= 1
 static size_t vkgen_size_VkDeviceFaultAddressInfoKHR(void) { return sizeof(VkDeviceFaultAddressInfoKHR); }
 static size_t vkgen_align_VkDeviceFaultAddressInfoKHR(void) { return _Alignof(VkDeviceFaultAddressInfoKHR); }
 static void vkgen_off_VkDeviceFaultAddressInfoKHR(size_t *o) {
@@ -4274,7 +4274,7 @@ static size_t vkgen_size_VkDeviceFaultShaderAbortMessageInfoKHR(void) { return 0
 static size_t vkgen_align_VkDeviceFaultShaderAbortMessageInfoKHR(void) { return 0; }
 static void vkgen_off_VkDeviceFaultShaderAbortMessageInfoKHR(size_t *o) { (void)o; }
 #endif
-#if defined(VK_EXT_device_fault) && defined(VK_EXT_DEVICE_FAULT_SPEC_VERSION) && VK_EXT_DEVICE_FAULT_SPEC_VERSION >= 2
+#if defined(VK_KHR_device_fault) && defined(VK_KHR_DEVICE_FAULT_SPEC_VERSION) && VK_KHR_DEVICE_FAULT_SPEC_VERSION >= 1
 static size_t vkgen_size_VkDeviceFaultVendorBinaryHeaderVersionOneKHR(void) { return sizeof(VkDeviceFaultVendorBinaryHeaderVersionOneKHR); }
 static size_t vkgen_align_VkDeviceFaultVendorBinaryHeaderVersionOneKHR(void) { return _Alignof(VkDeviceFaultVendorBinaryHeaderVersionOneKHR); }
 static void vkgen_off_VkDeviceFaultVendorBinaryHeaderVersionOneKHR(size_t *o) {
@@ -4295,7 +4295,7 @@ static size_t vkgen_size_VkDeviceFaultVendorBinaryHeaderVersionOneKHR(void) { re
 static size_t vkgen_align_VkDeviceFaultVendorBinaryHeaderVersionOneKHR(void) { return 0; }
 static void vkgen_off_VkDeviceFaultVendorBinaryHeaderVersionOneKHR(size_t *o) { (void)o; }
 #endif
-#if defined(VK_EXT_device_fault) && defined(VK_EXT_DEVICE_FAULT_SPEC_VERSION) && VK_EXT_DEVICE_FAULT_SPEC_VERSION >= 2
+#if defined(VK_KHR_device_fault) && defined(VK_KHR_DEVICE_FAULT_SPEC_VERSION) && VK_KHR_DEVICE_FAULT_SPEC_VERSION >= 1
 static size_t vkgen_size_VkDeviceFaultVendorInfoKHR(void) { return sizeof(VkDeviceFaultVendorInfoKHR); }
 static size_t vkgen_align_VkDeviceFaultVendorInfoKHR(void) { return _Alignof(VkDeviceFaultVendorInfoKHR); }
 static void vkgen_off_VkDeviceFaultVendorInfoKHR(size_t *o) {
@@ -4349,7 +4349,7 @@ static size_t vkgen_size_VkDeviceGroupDeviceCreateInfo(void) { return 0; }
 static size_t vkgen_align_VkDeviceGroupDeviceCreateInfo(void) { return 0; }
 static void vkgen_off_VkDeviceGroupDeviceCreateInfo(size_t *o) { (void)o; }
 #endif
-#if defined(VK_KHR_swapchain) && defined(VK_KHR_SWAPCHAIN_SPEC_VERSION) && VK_KHR_SWAPCHAIN_SPEC_VERSION >= 70
+#if (defined(VK_KHR_swapchain) && defined(VK_KHR_SWAPCHAIN_SPEC_VERSION) && VK_KHR_SWAPCHAIN_SPEC_VERSION >= 70) || (defined(VK_KHR_device_group) && defined(VK_KHR_DEVICE_GROUP_SPEC_VERSION) && VK_KHR_DEVICE_GROUP_SPEC_VERSION >= 4)
 static size_t vkgen_size_VkDeviceGroupPresentCapabilitiesKHR(void) { return sizeof(VkDeviceGroupPresentCapabilitiesKHR); }
 static size_t vkgen_align_VkDeviceGroupPresentCapabilitiesKHR(void) { return _Alignof(VkDeviceGroupPresentCapabilitiesKHR); }
 static void vkgen_off_VkDeviceGroupPresentCapabilitiesKHR(size_t *o) {
@@ -4363,7 +4363,7 @@ static size_t vkgen_size_VkDeviceGroupPresentCapabilitiesKHR(void) { return 0; }
 static size_t vkgen_align_VkDeviceGroupPresentCapabilitiesKHR(void) { return 0; }
 static void vkgen_off_VkDeviceGroupPresentCapabilitiesKHR(size_t *o) { (void)o; }
 #endif
-#if defined(VK_KHR_swapchain) && defined(VK_KHR_SWAPCHAIN_SPEC_VERSION) && VK_KHR_SWAPCHAIN_SPEC_VERSION >= 70
+#if (defined(VK_KHR_swapchain) && defined(VK_KHR_SWAPCHAIN_SPEC_VERSION) && VK_KHR_SWAPCHAIN_SPEC_VERSION >= 70) || (defined(VK_KHR_device_group) && defined(VK_KHR_DEVICE_GROUP_SPEC_VERSION) && VK_KHR_DEVICE_GROUP_SPEC_VERSION >= 4)
 static size_t vkgen_size_VkDeviceGroupPresentInfoKHR(void) { return sizeof(VkDeviceGroupPresentInfoKHR); }
 static size_t vkgen_align_VkDeviceGroupPresentInfoKHR(void) { return _Alignof(VkDeviceGroupPresentInfoKHR); }
 static void vkgen_off_VkDeviceGroupPresentInfoKHR(size_t *o) {
@@ -4411,7 +4411,7 @@ static size_t vkgen_size_VkDeviceGroupSubmitInfo(void) { return 0; }
 static size_t vkgen_align_VkDeviceGroupSubmitInfo(void) { return 0; }
 static void vkgen_off_VkDeviceGroupSubmitInfo(size_t *o) { (void)o; }
 #endif
-#if defined(VK_KHR_swapchain) && defined(VK_KHR_SWAPCHAIN_SPEC_VERSION) && VK_KHR_SWAPCHAIN_SPEC_VERSION >= 70
+#if (defined(VK_KHR_swapchain) && defined(VK_KHR_SWAPCHAIN_SPEC_VERSION) && VK_KHR_SWAPCHAIN_SPEC_VERSION >= 70) || (defined(VK_KHR_device_group) && defined(VK_KHR_DEVICE_GROUP_SPEC_VERSION) && VK_KHR_DEVICE_GROUP_SPEC_VERSION >= 4)
 static size_t vkgen_size_VkDeviceGroupSwapchainCreateInfoKHR(void) { return sizeof(VkDeviceGroupSwapchainCreateInfoKHR); }
 static size_t vkgen_align_VkDeviceGroupSwapchainCreateInfoKHR(void) { return _Alignof(VkDeviceGroupSwapchainCreateInfoKHR); }
 static void vkgen_off_VkDeviceGroupSwapchainCreateInfoKHR(size_t *o) {
@@ -4540,14 +4540,14 @@ static size_t vkgen_align_VkDeviceOrHostAddressConstAMDX(void) { return _Alignof
 static size_t vkgen_size_VkDeviceOrHostAddressConstAMDX(void) { return 0; }
 static size_t vkgen_align_VkDeviceOrHostAddressConstAMDX(void) { return 0; }
 #endif
-#if defined(VK_KHR_acceleration_structure) && defined(VK_KHR_ACCELERATION_STRUCTURE_SPEC_VERSION) && VK_KHR_ACCELERATION_STRUCTURE_SPEC_VERSION >= 13
+#if (defined(VK_KHR_acceleration_structure) && defined(VK_KHR_ACCELERATION_STRUCTURE_SPEC_VERSION) && VK_KHR_ACCELERATION_STRUCTURE_SPEC_VERSION >= 13) || (defined(VK_NV_cooperative_vector) && defined(VK_NV_COOPERATIVE_VECTOR_SPEC_VERSION) && VK_NV_COOPERATIVE_VECTOR_SPEC_VERSION >= 4)
 static size_t vkgen_size_VkDeviceOrHostAddressConstKHR(void) { return sizeof(VkDeviceOrHostAddressConstKHR); }
 static size_t vkgen_align_VkDeviceOrHostAddressConstKHR(void) { return _Alignof(VkDeviceOrHostAddressConstKHR); }
 #else
 static size_t vkgen_size_VkDeviceOrHostAddressConstKHR(void) { return 0; }
 static size_t vkgen_align_VkDeviceOrHostAddressConstKHR(void) { return 0; }
 #endif
-#if defined(VK_KHR_acceleration_structure) && defined(VK_KHR_ACCELERATION_STRUCTURE_SPEC_VERSION) && VK_KHR_ACCELERATION_STRUCTURE_SPEC_VERSION >= 13
+#if (defined(VK_KHR_acceleration_structure) && defined(VK_KHR_ACCELERATION_STRUCTURE_SPEC_VERSION) && VK_KHR_ACCELERATION_STRUCTURE_SPEC_VERSION >= 13) || (defined(VK_NV_cooperative_vector) && defined(VK_NV_COOPERATIVE_VECTOR_SPEC_VERSION) && VK_NV_COOPERATIVE_VECTOR_SPEC_VERSION >= 4)
 static size_t vkgen_size_VkDeviceOrHostAddressKHR(void) { return sizeof(VkDeviceOrHostAddressKHR); }
 static size_t vkgen_align_VkDeviceOrHostAddressKHR(void) { return _Alignof(VkDeviceOrHostAddressKHR); }
 #else
@@ -6939,7 +6939,7 @@ static size_t vkgen_size_VkImageSubresourceRange(void) { return 0; }
 static size_t vkgen_align_VkImageSubresourceRange(void) { return 0; }
 static void vkgen_off_VkImageSubresourceRange(size_t *o) { (void)o; }
 #endif
-#if defined(VK_KHR_swapchain) && defined(VK_KHR_SWAPCHAIN_SPEC_VERSION) && VK_KHR_SWAPCHAIN_SPEC_VERSION >= 70
+#if (defined(VK_KHR_swapchain) && defined(VK_KHR_SWAPCHAIN_SPEC_VERSION) && VK_KHR_SWAPCHAIN_SPEC_VERSION >= 70) || (defined(VK_KHR_device_group) && defined(VK_KHR_DEVICE_GROUP_SPEC_VERSION) && VK_KHR_DEVICE_GROUP_SPEC_VERSION >= 4)
 static size_t vkgen_size_VkImageSwapchainCreateInfoKHR(void) { return sizeof(VkImageSwapchainCreateInfoKHR); }
 static size_t vkgen_align_VkImageSwapchainCreateInfoKHR(void) { return _Alignof(VkImageSwapchainCreateInfoKHR); }
 static void vkgen_off_VkImageSwapchainCreateInfoKHR(size_t *o) {
@@ -8360,7 +8360,7 @@ static size_t vkgen_size_VkMicromapCreateInfoEXT(void) { return 0; }
 static size_t vkgen_align_VkMicromapCreateInfoEXT(void) { return 0; }
 static void vkgen_off_VkMicromapCreateInfoEXT(size_t *o) { (void)o; }
 #endif
-#if defined(VK_EXT_opacity_micromap) && defined(VK_EXT_OPACITY_MICROMAP_SPEC_VERSION) && VK_EXT_OPACITY_MICROMAP_SPEC_VERSION >= 2
+#if defined(VK_KHR_opacity_micromap) && defined(VK_KHR_OPACITY_MICROMAP_SPEC_VERSION) && VK_KHR_OPACITY_MICROMAP_SPEC_VERSION >= 1
 static size_t vkgen_size_VkMicromapTriangleKHR(void) { return sizeof(VkMicromapTriangleKHR); }
 static size_t vkgen_align_VkMicromapTriangleKHR(void) { return _Alignof(VkMicromapTriangleKHR); }
 static void vkgen_off_VkMicromapTriangleKHR(size_t *o) {
@@ -8492,7 +8492,7 @@ static size_t vkgen_size_VkMultiviewPerViewRenderAreasRenderPassBeginInfoQCOM(vo
 static size_t vkgen_align_VkMultiviewPerViewRenderAreasRenderPassBeginInfoQCOM(void) { return 0; }
 static void vkgen_off_VkMultiviewPerViewRenderAreasRenderPassBeginInfoQCOM(size_t *o) { (void)o; }
 #endif
-#if defined(VK_VALVE_mutable_descriptor_type) && defined(VK_VALVE_MUTABLE_DESCRIPTOR_TYPE_SPEC_VERSION) && VK_VALVE_MUTABLE_DESCRIPTOR_TYPE_SPEC_VERSION >= 1
+#if defined(VK_EXT_mutable_descriptor_type) && defined(VK_EXT_MUTABLE_DESCRIPTOR_TYPE_SPEC_VERSION) && VK_EXT_MUTABLE_DESCRIPTOR_TYPE_SPEC_VERSION >= 1
 static size_t vkgen_size_VkMutableDescriptorTypeCreateInfoEXT(void) { return sizeof(VkMutableDescriptorTypeCreateInfoEXT); }
 static size_t vkgen_align_VkMutableDescriptorTypeCreateInfoEXT(void) { return _Alignof(VkMutableDescriptorTypeCreateInfoEXT); }
 static void vkgen_off_VkMutableDescriptorTypeCreateInfoEXT(size_t *o) {
@@ -8506,7 +8506,7 @@ static size_t vkgen_size_VkMutableDescriptorTypeCreateInfoEXT(void) { return 0; 
 static size_t vkgen_align_VkMutableDescriptorTypeCreateInfoEXT(void) { return 0; }
 static void vkgen_off_VkMutableDescriptorTypeCreateInfoEXT(size_t *o) { (void)o; }
 #endif
-#if defined(VK_VALVE_mutable_descriptor_type) && defined(VK_VALVE_MUTABLE_DESCRIPTOR_TYPE_SPEC_VERSION) && VK_VALVE_MUTABLE_DESCRIPTOR_TYPE_SPEC_VERSION >= 1
+#if defined(VK_EXT_mutable_descriptor_type) && defined(VK_EXT_MUTABLE_DESCRIPTOR_TYPE_SPEC_VERSION) && VK_EXT_MUTABLE_DESCRIPTOR_TYPE_SPEC_VERSION >= 1
 static size_t vkgen_size_VkMutableDescriptorTypeListEXT(void) { return sizeof(VkMutableDescriptorTypeListEXT); }
 static size_t vkgen_align_VkMutableDescriptorTypeListEXT(void) { return _Alignof(VkMutableDescriptorTypeListEXT); }
 static void vkgen_off_VkMutableDescriptorTypeListEXT(size_t *o) {
@@ -9423,7 +9423,7 @@ static size_t vkgen_size_VkPhysicalDeviceComputeOccupancyPriorityFeaturesNV(void
 static size_t vkgen_align_VkPhysicalDeviceComputeOccupancyPriorityFeaturesNV(void) { return 0; }
 static void vkgen_off_VkPhysicalDeviceComputeOccupancyPriorityFeaturesNV(size_t *o) { (void)o; }
 #endif
-#if defined(VK_NV_compute_shader_derivatives) && defined(VK_NV_COMPUTE_SHADER_DERIVATIVES_SPEC_VERSION) && VK_NV_COMPUTE_SHADER_DERIVATIVES_SPEC_VERSION >= 1
+#if defined(VK_KHR_compute_shader_derivatives) && defined(VK_KHR_COMPUTE_SHADER_DERIVATIVES_SPEC_VERSION) && VK_KHR_COMPUTE_SHADER_DERIVATIVES_SPEC_VERSION >= 1
 static size_t vkgen_size_VkPhysicalDeviceComputeShaderDerivativesFeaturesKHR(void) { return sizeof(VkPhysicalDeviceComputeShaderDerivativesFeaturesKHR); }
 static size_t vkgen_align_VkPhysicalDeviceComputeShaderDerivativesFeaturesKHR(void) { return _Alignof(VkPhysicalDeviceComputeShaderDerivativesFeaturesKHR); }
 static void vkgen_off_VkPhysicalDeviceComputeShaderDerivativesFeaturesKHR(size_t *o) {
@@ -9702,7 +9702,7 @@ static size_t vkgen_size_VkPhysicalDeviceCopyMemoryIndirectFeaturesNV(void) { re
 static size_t vkgen_align_VkPhysicalDeviceCopyMemoryIndirectFeaturesNV(void) { return 0; }
 static void vkgen_off_VkPhysicalDeviceCopyMemoryIndirectFeaturesNV(size_t *o) { (void)o; }
 #endif
-#if defined(VK_NV_copy_memory_indirect) && defined(VK_NV_COPY_MEMORY_INDIRECT_SPEC_VERSION) && VK_NV_COPY_MEMORY_INDIRECT_SPEC_VERSION >= 1
+#if defined(VK_KHR_copy_memory_indirect) && defined(VK_KHR_COPY_MEMORY_INDIRECT_SPEC_VERSION) && VK_KHR_COPY_MEMORY_INDIRECT_SPEC_VERSION >= 1
 static size_t vkgen_size_VkPhysicalDeviceCopyMemoryIndirectPropertiesKHR(void) { return sizeof(VkPhysicalDeviceCopyMemoryIndirectPropertiesKHR); }
 static size_t vkgen_align_VkPhysicalDeviceCopyMemoryIndirectPropertiesKHR(void) { return _Alignof(VkPhysicalDeviceCopyMemoryIndirectPropertiesKHR); }
 static void vkgen_off_VkPhysicalDeviceCopyMemoryIndirectPropertiesKHR(size_t *o) {
@@ -9970,7 +9970,7 @@ static size_t vkgen_size_VkPhysicalDeviceDepthClampControlFeaturesEXT(void) { re
 static size_t vkgen_align_VkPhysicalDeviceDepthClampControlFeaturesEXT(void) { return 0; }
 static void vkgen_off_VkPhysicalDeviceDepthClampControlFeaturesEXT(size_t *o) { (void)o; }
 #endif
-#if defined(VK_EXT_depth_clamp_zero_one) && defined(VK_EXT_DEPTH_CLAMP_ZERO_ONE_SPEC_VERSION) && VK_EXT_DEPTH_CLAMP_ZERO_ONE_SPEC_VERSION >= 1
+#if defined(VK_KHR_depth_clamp_zero_one) && defined(VK_KHR_DEPTH_CLAMP_ZERO_ONE_SPEC_VERSION) && VK_KHR_DEPTH_CLAMP_ZERO_ONE_SPEC_VERSION >= 1
 static size_t vkgen_size_VkPhysicalDeviceDepthClampZeroOneFeaturesKHR(void) { return sizeof(VkPhysicalDeviceDepthClampZeroOneFeaturesKHR); }
 static size_t vkgen_align_VkPhysicalDeviceDepthClampZeroOneFeaturesKHR(void) { return _Alignof(VkPhysicalDeviceDepthClampZeroOneFeaturesKHR); }
 static void vkgen_off_VkPhysicalDeviceDepthClampZeroOneFeaturesKHR(size_t *o) {
@@ -11052,7 +11052,7 @@ static size_t vkgen_size_VkPhysicalDeviceFragmentDensityMapLayeredPropertiesVALV
 static size_t vkgen_align_VkPhysicalDeviceFragmentDensityMapLayeredPropertiesVALVE(void) { return 0; }
 static void vkgen_off_VkPhysicalDeviceFragmentDensityMapLayeredPropertiesVALVE(size_t *o) { (void)o; }
 #endif
-#if defined(VK_QCOM_fragment_density_map_offset) && defined(VK_QCOM_FRAGMENT_DENSITY_MAP_OFFSET_SPEC_VERSION) && VK_QCOM_FRAGMENT_DENSITY_MAP_OFFSET_SPEC_VERSION >= 3
+#if defined(VK_EXT_fragment_density_map_offset) && defined(VK_EXT_FRAGMENT_DENSITY_MAP_OFFSET_SPEC_VERSION) && VK_EXT_FRAGMENT_DENSITY_MAP_OFFSET_SPEC_VERSION >= 1
 static size_t vkgen_size_VkPhysicalDeviceFragmentDensityMapOffsetFeaturesEXT(void) { return sizeof(VkPhysicalDeviceFragmentDensityMapOffsetFeaturesEXT); }
 static size_t vkgen_align_VkPhysicalDeviceFragmentDensityMapOffsetFeaturesEXT(void) { return _Alignof(VkPhysicalDeviceFragmentDensityMapOffsetFeaturesEXT); }
 static void vkgen_off_VkPhysicalDeviceFragmentDensityMapOffsetFeaturesEXT(size_t *o) {
@@ -11065,7 +11065,7 @@ static size_t vkgen_size_VkPhysicalDeviceFragmentDensityMapOffsetFeaturesEXT(voi
 static size_t vkgen_align_VkPhysicalDeviceFragmentDensityMapOffsetFeaturesEXT(void) { return 0; }
 static void vkgen_off_VkPhysicalDeviceFragmentDensityMapOffsetFeaturesEXT(size_t *o) { (void)o; }
 #endif
-#if defined(VK_QCOM_fragment_density_map_offset) && defined(VK_QCOM_FRAGMENT_DENSITY_MAP_OFFSET_SPEC_VERSION) && VK_QCOM_FRAGMENT_DENSITY_MAP_OFFSET_SPEC_VERSION >= 3
+#if defined(VK_EXT_fragment_density_map_offset) && defined(VK_EXT_FRAGMENT_DENSITY_MAP_OFFSET_SPEC_VERSION) && VK_EXT_FRAGMENT_DENSITY_MAP_OFFSET_SPEC_VERSION >= 1
 static size_t vkgen_size_VkPhysicalDeviceFragmentDensityMapOffsetPropertiesEXT(void) { return sizeof(VkPhysicalDeviceFragmentDensityMapOffsetPropertiesEXT); }
 static size_t vkgen_align_VkPhysicalDeviceFragmentDensityMapOffsetPropertiesEXT(void) { return _Alignof(VkPhysicalDeviceFragmentDensityMapOffsetPropertiesEXT); }
 static void vkgen_off_VkPhysicalDeviceFragmentDensityMapOffsetPropertiesEXT(size_t *o) {
@@ -11093,7 +11093,7 @@ static size_t vkgen_size_VkPhysicalDeviceFragmentDensityMapPropertiesEXT(void) {
 static size_t vkgen_align_VkPhysicalDeviceFragmentDensityMapPropertiesEXT(void) { return 0; }
 static void vkgen_off_VkPhysicalDeviceFragmentDensityMapPropertiesEXT(size_t *o) { (void)o; }
 #endif
-#if defined(VK_NV_fragment_shader_barycentric) && defined(VK_NV_FRAGMENT_SHADER_BARYCENTRIC_SPEC_VERSION) && VK_NV_FRAGMENT_SHADER_BARYCENTRIC_SPEC_VERSION >= 1
+#if defined(VK_KHR_fragment_shader_barycentric) && defined(VK_KHR_FRAGMENT_SHADER_BARYCENTRIC_SPEC_VERSION) && VK_KHR_FRAGMENT_SHADER_BARYCENTRIC_SPEC_VERSION >= 1
 static size_t vkgen_size_VkPhysicalDeviceFragmentShaderBarycentricFeaturesKHR(void) { return sizeof(VkPhysicalDeviceFragmentShaderBarycentricFeaturesKHR); }
 static size_t vkgen_align_VkPhysicalDeviceFragmentShaderBarycentricFeaturesKHR(void) { return _Alignof(VkPhysicalDeviceFragmentShaderBarycentricFeaturesKHR); }
 static void vkgen_off_VkPhysicalDeviceFragmentShaderBarycentricFeaturesKHR(size_t *o) {
@@ -12278,7 +12278,7 @@ static size_t vkgen_size_VkPhysicalDeviceMemoryBudgetPropertiesEXT(void) { retur
 static size_t vkgen_align_VkPhysicalDeviceMemoryBudgetPropertiesEXT(void) { return 0; }
 static void vkgen_off_VkPhysicalDeviceMemoryBudgetPropertiesEXT(size_t *o) { (void)o; }
 #endif
-#if defined(VK_NV_memory_decompression) && defined(VK_NV_MEMORY_DECOMPRESSION_SPEC_VERSION) && VK_NV_MEMORY_DECOMPRESSION_SPEC_VERSION >= 1
+#if defined(VK_EXT_memory_decompression) && defined(VK_EXT_MEMORY_DECOMPRESSION_SPEC_VERSION) && VK_EXT_MEMORY_DECOMPRESSION_SPEC_VERSION >= 1
 static size_t vkgen_size_VkPhysicalDeviceMemoryDecompressionFeaturesEXT(void) { return sizeof(VkPhysicalDeviceMemoryDecompressionFeaturesEXT); }
 static size_t vkgen_align_VkPhysicalDeviceMemoryDecompressionFeaturesEXT(void) { return _Alignof(VkPhysicalDeviceMemoryDecompressionFeaturesEXT); }
 static void vkgen_off_VkPhysicalDeviceMemoryDecompressionFeaturesEXT(size_t *o) {
@@ -12291,7 +12291,7 @@ static size_t vkgen_size_VkPhysicalDeviceMemoryDecompressionFeaturesEXT(void) { 
 static size_t vkgen_align_VkPhysicalDeviceMemoryDecompressionFeaturesEXT(void) { return 0; }
 static void vkgen_off_VkPhysicalDeviceMemoryDecompressionFeaturesEXT(size_t *o) { (void)o; }
 #endif
-#if defined(VK_NV_memory_decompression) && defined(VK_NV_MEMORY_DECOMPRESSION_SPEC_VERSION) && VK_NV_MEMORY_DECOMPRESSION_SPEC_VERSION >= 1
+#if defined(VK_EXT_memory_decompression) && defined(VK_EXT_MEMORY_DECOMPRESSION_SPEC_VERSION) && VK_EXT_MEMORY_DECOMPRESSION_SPEC_VERSION >= 1
 static size_t vkgen_size_VkPhysicalDeviceMemoryDecompressionPropertiesEXT(void) { return sizeof(VkPhysicalDeviceMemoryDecompressionPropertiesEXT); }
 static size_t vkgen_align_VkPhysicalDeviceMemoryDecompressionPropertiesEXT(void) { return _Alignof(VkPhysicalDeviceMemoryDecompressionPropertiesEXT); }
 static void vkgen_off_VkPhysicalDeviceMemoryDecompressionPropertiesEXT(size_t *o) {
@@ -12561,7 +12561,7 @@ static size_t vkgen_size_VkPhysicalDeviceMultiviewProperties(void) { return 0; }
 static size_t vkgen_align_VkPhysicalDeviceMultiviewProperties(void) { return 0; }
 static void vkgen_off_VkPhysicalDeviceMultiviewProperties(size_t *o) { (void)o; }
 #endif
-#if defined(VK_VALVE_mutable_descriptor_type) && defined(VK_VALVE_MUTABLE_DESCRIPTOR_TYPE_SPEC_VERSION) && VK_VALVE_MUTABLE_DESCRIPTOR_TYPE_SPEC_VERSION >= 1
+#if defined(VK_EXT_mutable_descriptor_type) && defined(VK_EXT_MUTABLE_DESCRIPTOR_TYPE_SPEC_VERSION) && VK_EXT_MUTABLE_DESCRIPTOR_TYPE_SPEC_VERSION >= 1
 static size_t vkgen_size_VkPhysicalDeviceMutableDescriptorTypeFeaturesEXT(void) { return sizeof(VkPhysicalDeviceMutableDescriptorTypeFeaturesEXT); }
 static size_t vkgen_align_VkPhysicalDeviceMutableDescriptorTypeFeaturesEXT(void) { return _Alignof(VkPhysicalDeviceMutableDescriptorTypeFeaturesEXT); }
 static void vkgen_off_VkPhysicalDeviceMutableDescriptorTypeFeaturesEXT(size_t *o) {
@@ -12904,7 +12904,7 @@ static size_t vkgen_size_VkPhysicalDevicePipelineExecutablePropertiesFeaturesKHR
 static size_t vkgen_align_VkPhysicalDevicePipelineExecutablePropertiesFeaturesKHR(void) { return 0; }
 static void vkgen_off_VkPhysicalDevicePipelineExecutablePropertiesFeaturesKHR(size_t *o) { (void)o; }
 #endif
-#if defined(VK_EXT_pipeline_library_group_handles) && defined(VK_EXT_PIPELINE_LIBRARY_GROUP_HANDLES_SPEC_VERSION) && VK_EXT_PIPELINE_LIBRARY_GROUP_HANDLES_SPEC_VERSION >= 1
+#if defined(VK_KHR_pipeline_library_group_handles) && defined(VK_KHR_PIPELINE_LIBRARY_GROUP_HANDLES_SPEC_VERSION) && VK_KHR_PIPELINE_LIBRARY_GROUP_HANDLES_SPEC_VERSION >= 1
 static size_t vkgen_size_VkPhysicalDevicePipelineLibraryGroupHandlesFeaturesKHR(void) { return sizeof(VkPhysicalDevicePipelineLibraryGroupHandlesFeaturesKHR); }
 static size_t vkgen_align_VkPhysicalDevicePipelineLibraryGroupHandlesFeaturesKHR(void) { return _Alignof(VkPhysicalDevicePipelineLibraryGroupHandlesFeaturesKHR); }
 static void vkgen_off_VkPhysicalDevicePipelineLibraryGroupHandlesFeaturesKHR(size_t *o) {
@@ -13090,7 +13090,7 @@ static size_t vkgen_size_VkPhysicalDevicePresentMeteringFeaturesNV(void) { retur
 static size_t vkgen_align_VkPhysicalDevicePresentMeteringFeaturesNV(void) { return 0; }
 static void vkgen_off_VkPhysicalDevicePresentMeteringFeaturesNV(size_t *o) { (void)o; }
 #endif
-#if defined(VK_EXT_present_mode_fifo_latest_ready) && defined(VK_EXT_PRESENT_MODE_FIFO_LATEST_READY_SPEC_VERSION) && VK_EXT_PRESENT_MODE_FIFO_LATEST_READY_SPEC_VERSION >= 1
+#if defined(VK_KHR_present_mode_fifo_latest_ready) && defined(VK_KHR_PRESENT_MODE_FIFO_LATEST_READY_SPEC_VERSION) && VK_KHR_PRESENT_MODE_FIFO_LATEST_READY_SPEC_VERSION >= 1
 static size_t vkgen_size_VkPhysicalDevicePresentModeFifoLatestReadyFeaturesKHR(void) { return sizeof(VkPhysicalDevicePresentModeFifoLatestReadyFeaturesKHR); }
 static size_t vkgen_align_VkPhysicalDevicePresentModeFifoLatestReadyFeaturesKHR(void) { return _Alignof(VkPhysicalDevicePresentModeFifoLatestReadyFeaturesKHR); }
 static void vkgen_off_VkPhysicalDevicePresentModeFifoLatestReadyFeaturesKHR(size_t *o) {
@@ -13393,7 +13393,7 @@ static size_t vkgen_size_VkPhysicalDeviceRGBA10X6FormatsFeaturesEXT(void) { retu
 static size_t vkgen_align_VkPhysicalDeviceRGBA10X6FormatsFeaturesEXT(void) { return 0; }
 static void vkgen_off_VkPhysicalDeviceRGBA10X6FormatsFeaturesEXT(size_t *o) { (void)o; }
 #endif
-#if defined(VK_ARM_rasterization_order_attachment_access) && defined(VK_ARM_RASTERIZATION_ORDER_ATTACHMENT_ACCESS_SPEC_VERSION) && VK_ARM_RASTERIZATION_ORDER_ATTACHMENT_ACCESS_SPEC_VERSION >= 1
+#if defined(VK_EXT_rasterization_order_attachment_access) && defined(VK_EXT_RASTERIZATION_ORDER_ATTACHMENT_ACCESS_SPEC_VERSION) && VK_EXT_RASTERIZATION_ORDER_ATTACHMENT_ACCESS_SPEC_VERSION >= 1
 static size_t vkgen_size_VkPhysicalDeviceRasterizationOrderAttachmentAccessFeaturesEXT(void) { return sizeof(VkPhysicalDeviceRasterizationOrderAttachmentAccessFeaturesEXT); }
 static size_t vkgen_align_VkPhysicalDeviceRasterizationOrderAttachmentAccessFeaturesEXT(void) { return _Alignof(VkPhysicalDeviceRasterizationOrderAttachmentAccessFeaturesEXT); }
 static void vkgen_off_VkPhysicalDeviceRasterizationOrderAttachmentAccessFeaturesEXT(size_t *o) {
@@ -13665,7 +13665,7 @@ static size_t vkgen_size_VkPhysicalDeviceRepresentativeFragmentTestFeaturesNV(vo
 static size_t vkgen_align_VkPhysicalDeviceRepresentativeFragmentTestFeaturesNV(void) { return 0; }
 static void vkgen_off_VkPhysicalDeviceRepresentativeFragmentTestFeaturesNV(size_t *o) { (void)o; }
 #endif
-#if defined(VK_EXT_robustness2) && defined(VK_EXT_ROBUSTNESS_2_SPEC_VERSION) && VK_EXT_ROBUSTNESS_2_SPEC_VERSION >= 1
+#if defined(VK_KHR_robustness2) && defined(VK_KHR_ROBUSTNESS_2_SPEC_VERSION) && VK_KHR_ROBUSTNESS_2_SPEC_VERSION >= 1
 static size_t vkgen_size_VkPhysicalDeviceRobustness2FeaturesKHR(void) { return sizeof(VkPhysicalDeviceRobustness2FeaturesKHR); }
 static size_t vkgen_align_VkPhysicalDeviceRobustness2FeaturesKHR(void) { return _Alignof(VkPhysicalDeviceRobustness2FeaturesKHR); }
 static void vkgen_off_VkPhysicalDeviceRobustness2FeaturesKHR(size_t *o) {
@@ -13680,7 +13680,7 @@ static size_t vkgen_size_VkPhysicalDeviceRobustness2FeaturesKHR(void) { return 0
 static size_t vkgen_align_VkPhysicalDeviceRobustness2FeaturesKHR(void) { return 0; }
 static void vkgen_off_VkPhysicalDeviceRobustness2FeaturesKHR(size_t *o) { (void)o; }
 #endif
-#if defined(VK_EXT_robustness2) && defined(VK_EXT_ROBUSTNESS_2_SPEC_VERSION) && VK_EXT_ROBUSTNESS_2_SPEC_VERSION >= 1
+#if defined(VK_KHR_robustness2) && defined(VK_KHR_ROBUSTNESS_2_SPEC_VERSION) && VK_KHR_ROBUSTNESS_2_SPEC_VERSION >= 1
 static size_t vkgen_size_VkPhysicalDeviceRobustness2PropertiesKHR(void) { return sizeof(VkPhysicalDeviceRobustness2PropertiesKHR); }
 static size_t vkgen_align_VkPhysicalDeviceRobustness2PropertiesKHR(void) { return _Alignof(VkPhysicalDeviceRobustness2PropertiesKHR); }
 static void vkgen_off_VkPhysicalDeviceRobustness2PropertiesKHR(size_t *o) {
@@ -14830,7 +14830,7 @@ static size_t vkgen_size_VkPhysicalDeviceSurfaceInfo2KHR(void) { return 0; }
 static size_t vkgen_align_VkPhysicalDeviceSurfaceInfo2KHR(void) { return 0; }
 static void vkgen_off_VkPhysicalDeviceSurfaceInfo2KHR(size_t *o) { (void)o; }
 #endif
-#if defined(VK_EXT_swapchain_maintenance1) && defined(VK_EXT_SWAPCHAIN_MAINTENANCE_1_SPEC_VERSION) && VK_EXT_SWAPCHAIN_MAINTENANCE_1_SPEC_VERSION >= 1
+#if defined(VK_KHR_swapchain_maintenance1) && defined(VK_KHR_SWAPCHAIN_MAINTENANCE_1_SPEC_VERSION) && VK_KHR_SWAPCHAIN_MAINTENANCE_1_SPEC_VERSION >= 1
 static size_t vkgen_size_VkPhysicalDeviceSwapchainMaintenance1FeaturesKHR(void) { return sizeof(VkPhysicalDeviceSwapchainMaintenance1FeaturesKHR); }
 static size_t vkgen_align_VkPhysicalDeviceSwapchainMaintenance1FeaturesKHR(void) { return _Alignof(VkPhysicalDeviceSwapchainMaintenance1FeaturesKHR); }
 static void vkgen_off_VkPhysicalDeviceSwapchainMaintenance1FeaturesKHR(size_t *o) {
@@ -17490,7 +17490,7 @@ static size_t vkgen_size_VkReleaseCapturedPipelineDataInfoKHR(void) { return 0; 
 static size_t vkgen_align_VkReleaseCapturedPipelineDataInfoKHR(void) { return 0; }
 static void vkgen_off_VkReleaseCapturedPipelineDataInfoKHR(size_t *o) { (void)o; }
 #endif
-#if defined(VK_EXT_swapchain_maintenance1) && defined(VK_EXT_SWAPCHAIN_MAINTENANCE_1_SPEC_VERSION) && VK_EXT_SWAPCHAIN_MAINTENANCE_1_SPEC_VERSION >= 1
+#if defined(VK_KHR_swapchain_maintenance1) && defined(VK_KHR_SWAPCHAIN_MAINTENANCE_1_SPEC_VERSION) && VK_KHR_SWAPCHAIN_MAINTENANCE_1_SPEC_VERSION >= 1
 static size_t vkgen_size_VkReleaseSwapchainImagesInfoKHR(void) { return sizeof(VkReleaseSwapchainImagesInfoKHR); }
 static size_t vkgen_align_VkReleaseSwapchainImagesInfoKHR(void) { return _Alignof(VkReleaseSwapchainImagesInfoKHR); }
 static void vkgen_off_VkReleaseSwapchainImagesInfoKHR(size_t *o) {
@@ -17626,7 +17626,7 @@ static size_t vkgen_size_VkRenderPassFragmentDensityMapCreateInfoEXT(void) { ret
 static size_t vkgen_align_VkRenderPassFragmentDensityMapCreateInfoEXT(void) { return 0; }
 static void vkgen_off_VkRenderPassFragmentDensityMapCreateInfoEXT(size_t *o) { (void)o; }
 #endif
-#if defined(VK_QCOM_fragment_density_map_offset) && defined(VK_QCOM_FRAGMENT_DENSITY_MAP_OFFSET_SPEC_VERSION) && VK_QCOM_FRAGMENT_DENSITY_MAP_OFFSET_SPEC_VERSION >= 3
+#if defined(VK_EXT_fragment_density_map_offset) && defined(VK_EXT_FRAGMENT_DENSITY_MAP_OFFSET_SPEC_VERSION) && VK_EXT_FRAGMENT_DENSITY_MAP_OFFSET_SPEC_VERSION >= 1
 static size_t vkgen_size_VkRenderPassFragmentDensityMapOffsetEndInfoEXT(void) { return sizeof(VkRenderPassFragmentDensityMapOffsetEndInfoEXT); }
 static size_t vkgen_align_VkRenderPassFragmentDensityMapOffsetEndInfoEXT(void) { return _Alignof(VkRenderPassFragmentDensityMapOffsetEndInfoEXT); }
 static void vkgen_off_VkRenderPassFragmentDensityMapOffsetEndInfoEXT(size_t *o) {
@@ -17863,7 +17863,7 @@ static size_t vkgen_size_VkRenderingAttachmentLocationInfo(void) { return 0; }
 static size_t vkgen_align_VkRenderingAttachmentLocationInfo(void) { return 0; }
 static void vkgen_off_VkRenderingAttachmentLocationInfo(size_t *o) { (void)o; }
 #endif
-#if defined(VK_EXT_fragment_density_map_offset) && defined(VK_EXT_FRAGMENT_DENSITY_MAP_OFFSET_SPEC_VERSION) && VK_EXT_FRAGMENT_DENSITY_MAP_OFFSET_SPEC_VERSION >= 1
+#if defined(VK_KHR_maintenance10) && defined(VK_KHR_MAINTENANCE_10_SPEC_VERSION) && VK_KHR_MAINTENANCE_10_SPEC_VERSION >= 1
 static size_t vkgen_size_VkRenderingEndInfoKHR(void) { return sizeof(VkRenderingEndInfoKHR); }
 static size_t vkgen_align_VkRenderingEndInfoKHR(void) { return _Alignof(VkRenderingEndInfoKHR); }
 static void vkgen_off_VkRenderingEndInfoKHR(size_t *o) {
@@ -18822,7 +18822,7 @@ static size_t vkgen_size_VkStridedDeviceAddressNV(void) { return 0; }
 static size_t vkgen_align_VkStridedDeviceAddressNV(void) { return 0; }
 static void vkgen_off_VkStridedDeviceAddressNV(size_t *o) { (void)o; }
 #endif
-#if defined(VK_KHR_device_address_commands) && defined(VK_KHR_DEVICE_ADDRESS_COMMANDS_SPEC_VERSION) && VK_KHR_DEVICE_ADDRESS_COMMANDS_SPEC_VERSION >= 1
+#if (defined(VK_KHR_device_address_commands) && defined(VK_KHR_DEVICE_ADDRESS_COMMANDS_SPEC_VERSION) && VK_KHR_DEVICE_ADDRESS_COMMANDS_SPEC_VERSION >= 1) || (defined(VK_KHR_copy_memory_indirect) && defined(VK_KHR_COPY_MEMORY_INDIRECT_SPEC_VERSION) && VK_KHR_COPY_MEMORY_INDIRECT_SPEC_VERSION >= 1)
 static size_t vkgen_size_VkStridedDeviceAddressRangeKHR(void) { return sizeof(VkStridedDeviceAddressRangeKHR); }
 static size_t vkgen_align_VkStridedDeviceAddressRangeKHR(void) { return _Alignof(VkStridedDeviceAddressRangeKHR); }
 static void vkgen_off_VkStridedDeviceAddressRangeKHR(size_t *o) {
@@ -19285,7 +19285,7 @@ static size_t vkgen_size_VkSurfaceFullScreenExclusiveWin32InfoEXT(void) { return
 static size_t vkgen_align_VkSurfaceFullScreenExclusiveWin32InfoEXT(void) { return 0; }
 static void vkgen_off_VkSurfaceFullScreenExclusiveWin32InfoEXT(size_t *o) { (void)o; }
 #endif
-#if defined(VK_EXT_surface_maintenance1) && defined(VK_EXT_SURFACE_MAINTENANCE_1_SPEC_VERSION) && VK_EXT_SURFACE_MAINTENANCE_1_SPEC_VERSION >= 1
+#if defined(VK_KHR_surface_maintenance1) && defined(VK_KHR_SURFACE_MAINTENANCE_1_SPEC_VERSION) && VK_KHR_SURFACE_MAINTENANCE_1_SPEC_VERSION >= 1
 static size_t vkgen_size_VkSurfacePresentModeCompatibilityKHR(void) { return sizeof(VkSurfacePresentModeCompatibilityKHR); }
 static size_t vkgen_align_VkSurfacePresentModeCompatibilityKHR(void) { return _Alignof(VkSurfacePresentModeCompatibilityKHR); }
 static void vkgen_off_VkSurfacePresentModeCompatibilityKHR(size_t *o) {
@@ -19299,7 +19299,7 @@ static size_t vkgen_size_VkSurfacePresentModeCompatibilityKHR(void) { return 0; 
 static size_t vkgen_align_VkSurfacePresentModeCompatibilityKHR(void) { return 0; }
 static void vkgen_off_VkSurfacePresentModeCompatibilityKHR(size_t *o) { (void)o; }
 #endif
-#if defined(VK_EXT_surface_maintenance1) && defined(VK_EXT_SURFACE_MAINTENANCE_1_SPEC_VERSION) && VK_EXT_SURFACE_MAINTENANCE_1_SPEC_VERSION >= 1
+#if defined(VK_KHR_surface_maintenance1) && defined(VK_KHR_SURFACE_MAINTENANCE_1_SPEC_VERSION) && VK_KHR_SURFACE_MAINTENANCE_1_SPEC_VERSION >= 1
 static size_t vkgen_size_VkSurfacePresentModeKHR(void) { return sizeof(VkSurfacePresentModeKHR); }
 static size_t vkgen_align_VkSurfacePresentModeKHR(void) { return _Alignof(VkSurfacePresentModeKHR); }
 static void vkgen_off_VkSurfacePresentModeKHR(size_t *o) {
@@ -19312,7 +19312,7 @@ static size_t vkgen_size_VkSurfacePresentModeKHR(void) { return 0; }
 static size_t vkgen_align_VkSurfacePresentModeKHR(void) { return 0; }
 static void vkgen_off_VkSurfacePresentModeKHR(size_t *o) { (void)o; }
 #endif
-#if defined(VK_EXT_surface_maintenance1) && defined(VK_EXT_SURFACE_MAINTENANCE_1_SPEC_VERSION) && VK_EXT_SURFACE_MAINTENANCE_1_SPEC_VERSION >= 1
+#if defined(VK_KHR_surface_maintenance1) && defined(VK_KHR_SURFACE_MAINTENANCE_1_SPEC_VERSION) && VK_KHR_SURFACE_MAINTENANCE_1_SPEC_VERSION >= 1
 static size_t vkgen_size_VkSurfacePresentScalingCapabilitiesKHR(void) { return sizeof(VkSurfacePresentScalingCapabilitiesKHR); }
 static size_t vkgen_align_VkSurfacePresentScalingCapabilitiesKHR(void) { return _Alignof(VkSurfacePresentScalingCapabilitiesKHR); }
 static void vkgen_off_VkSurfacePresentScalingCapabilitiesKHR(size_t *o) {
@@ -19450,7 +19450,7 @@ static size_t vkgen_size_VkSwapchainPresentBarrierCreateInfoNV(void) { return 0;
 static size_t vkgen_align_VkSwapchainPresentBarrierCreateInfoNV(void) { return 0; }
 static void vkgen_off_VkSwapchainPresentBarrierCreateInfoNV(size_t *o) { (void)o; }
 #endif
-#if defined(VK_EXT_swapchain_maintenance1) && defined(VK_EXT_SWAPCHAIN_MAINTENANCE_1_SPEC_VERSION) && VK_EXT_SWAPCHAIN_MAINTENANCE_1_SPEC_VERSION >= 1
+#if defined(VK_KHR_swapchain_maintenance1) && defined(VK_KHR_SWAPCHAIN_MAINTENANCE_1_SPEC_VERSION) && VK_KHR_SWAPCHAIN_MAINTENANCE_1_SPEC_VERSION >= 1
 static size_t vkgen_size_VkSwapchainPresentFenceInfoKHR(void) { return sizeof(VkSwapchainPresentFenceInfoKHR); }
 static size_t vkgen_align_VkSwapchainPresentFenceInfoKHR(void) { return _Alignof(VkSwapchainPresentFenceInfoKHR); }
 static void vkgen_off_VkSwapchainPresentFenceInfoKHR(size_t *o) {
@@ -19464,7 +19464,7 @@ static size_t vkgen_size_VkSwapchainPresentFenceInfoKHR(void) { return 0; }
 static size_t vkgen_align_VkSwapchainPresentFenceInfoKHR(void) { return 0; }
 static void vkgen_off_VkSwapchainPresentFenceInfoKHR(size_t *o) { (void)o; }
 #endif
-#if defined(VK_EXT_swapchain_maintenance1) && defined(VK_EXT_SWAPCHAIN_MAINTENANCE_1_SPEC_VERSION) && VK_EXT_SWAPCHAIN_MAINTENANCE_1_SPEC_VERSION >= 1
+#if defined(VK_KHR_swapchain_maintenance1) && defined(VK_KHR_SWAPCHAIN_MAINTENANCE_1_SPEC_VERSION) && VK_KHR_SWAPCHAIN_MAINTENANCE_1_SPEC_VERSION >= 1
 static size_t vkgen_size_VkSwapchainPresentModeInfoKHR(void) { return sizeof(VkSwapchainPresentModeInfoKHR); }
 static size_t vkgen_align_VkSwapchainPresentModeInfoKHR(void) { return _Alignof(VkSwapchainPresentModeInfoKHR); }
 static void vkgen_off_VkSwapchainPresentModeInfoKHR(size_t *o) {
@@ -19478,7 +19478,7 @@ static size_t vkgen_size_VkSwapchainPresentModeInfoKHR(void) { return 0; }
 static size_t vkgen_align_VkSwapchainPresentModeInfoKHR(void) { return 0; }
 static void vkgen_off_VkSwapchainPresentModeInfoKHR(size_t *o) { (void)o; }
 #endif
-#if defined(VK_EXT_swapchain_maintenance1) && defined(VK_EXT_SWAPCHAIN_MAINTENANCE_1_SPEC_VERSION) && VK_EXT_SWAPCHAIN_MAINTENANCE_1_SPEC_VERSION >= 1
+#if defined(VK_KHR_swapchain_maintenance1) && defined(VK_KHR_SWAPCHAIN_MAINTENANCE_1_SPEC_VERSION) && VK_KHR_SWAPCHAIN_MAINTENANCE_1_SPEC_VERSION >= 1
 static size_t vkgen_size_VkSwapchainPresentModesCreateInfoKHR(void) { return sizeof(VkSwapchainPresentModesCreateInfoKHR); }
 static size_t vkgen_align_VkSwapchainPresentModesCreateInfoKHR(void) { return _Alignof(VkSwapchainPresentModesCreateInfoKHR); }
 static void vkgen_off_VkSwapchainPresentModesCreateInfoKHR(size_t *o) {
@@ -19492,7 +19492,7 @@ static size_t vkgen_size_VkSwapchainPresentModesCreateInfoKHR(void) { return 0; 
 static size_t vkgen_align_VkSwapchainPresentModesCreateInfoKHR(void) { return 0; }
 static void vkgen_off_VkSwapchainPresentModesCreateInfoKHR(size_t *o) { (void)o; }
 #endif
-#if defined(VK_EXT_swapchain_maintenance1) && defined(VK_EXT_SWAPCHAIN_MAINTENANCE_1_SPEC_VERSION) && VK_EXT_SWAPCHAIN_MAINTENANCE_1_SPEC_VERSION >= 1
+#if defined(VK_KHR_swapchain_maintenance1) && defined(VK_KHR_SWAPCHAIN_MAINTENANCE_1_SPEC_VERSION) && VK_KHR_SWAPCHAIN_MAINTENANCE_1_SPEC_VERSION >= 1
 static size_t vkgen_size_VkSwapchainPresentScalingCreateInfoKHR(void) { return sizeof(VkSwapchainPresentScalingCreateInfoKHR); }
 static size_t vkgen_align_VkSwapchainPresentScalingCreateInfoKHR(void) { return _Alignof(VkSwapchainPresentScalingCreateInfoKHR); }
 static void vkgen_off_VkSwapchainPresentScalingCreateInfoKHR(size_t *o) {
@@ -19716,7 +19716,7 @@ static size_t vkgen_size_VkTensorViewCaptureDescriptorDataInfoARM(void) { return
 static size_t vkgen_align_VkTensorViewCaptureDescriptorDataInfoARM(void) { return 0; }
 static void vkgen_off_VkTensorViewCaptureDescriptorDataInfoARM(size_t *o) { (void)o; }
 #endif
-#if defined(VK_EXT_descriptor_heap) && defined(VK_EXT_DESCRIPTOR_HEAP_SPEC_VERSION) && VK_EXT_DESCRIPTOR_HEAP_SPEC_VERSION >= 1
+#if (defined(VK_EXT_descriptor_heap) && defined(VK_EXT_DESCRIPTOR_HEAP_SPEC_VERSION) && VK_EXT_DESCRIPTOR_HEAP_SPEC_VERSION >= 1) || (defined(VK_ARM_tensors) && defined(VK_ARM_TENSORS_SPEC_VERSION) && VK_ARM_TENSORS_SPEC_VERSION >= 2)
 static size_t vkgen_size_VkTensorViewCreateInfoARM(void) { return sizeof(VkTensorViewCreateInfoARM); }
 static size_t vkgen_align_VkTensorViewCreateInfoARM(void) { return _Alignof(VkTensorViewCreateInfoARM); }
 static void vkgen_off_VkTensorViewCreateInfoARM(size_t *o) {
@@ -19964,7 +19964,7 @@ static size_t vkgen_size_VkVertexInputAttributeDescription(void) { return 0; }
 static size_t vkgen_align_VkVertexInputAttributeDescription(void) { return 0; }
 static void vkgen_off_VkVertexInputAttributeDescription(size_t *o) { (void)o; }
 #endif
-#if defined(VK_EXT_vertex_input_dynamic_state) && defined(VK_EXT_VERTEX_INPUT_DYNAMIC_STATE_SPEC_VERSION) && VK_EXT_VERTEX_INPUT_DYNAMIC_STATE_SPEC_VERSION >= 2
+#if (defined(VK_EXT_vertex_input_dynamic_state) && defined(VK_EXT_VERTEX_INPUT_DYNAMIC_STATE_SPEC_VERSION) && VK_EXT_VERTEX_INPUT_DYNAMIC_STATE_SPEC_VERSION >= 2) || (defined(VK_EXT_shader_object) && defined(VK_EXT_SHADER_OBJECT_SPEC_VERSION) && VK_EXT_SHADER_OBJECT_SPEC_VERSION >= 1)
 static size_t vkgen_size_VkVertexInputAttributeDescription2EXT(void) { return sizeof(VkVertexInputAttributeDescription2EXT); }
 static size_t vkgen_align_VkVertexInputAttributeDescription2EXT(void) { return _Alignof(VkVertexInputAttributeDescription2EXT); }
 static void vkgen_off_VkVertexInputAttributeDescription2EXT(size_t *o) {
@@ -19993,7 +19993,7 @@ static size_t vkgen_size_VkVertexInputBindingDescription(void) { return 0; }
 static size_t vkgen_align_VkVertexInputBindingDescription(void) { return 0; }
 static void vkgen_off_VkVertexInputBindingDescription(size_t *o) { (void)o; }
 #endif
-#if defined(VK_EXT_vertex_input_dynamic_state) && defined(VK_EXT_VERTEX_INPUT_DYNAMIC_STATE_SPEC_VERSION) && VK_EXT_VERTEX_INPUT_DYNAMIC_STATE_SPEC_VERSION >= 2
+#if (defined(VK_EXT_vertex_input_dynamic_state) && defined(VK_EXT_VERTEX_INPUT_DYNAMIC_STATE_SPEC_VERSION) && VK_EXT_VERTEX_INPUT_DYNAMIC_STATE_SPEC_VERSION >= 2) || (defined(VK_EXT_shader_object) && defined(VK_EXT_SHADER_OBJECT_SPEC_VERSION) && VK_EXT_SHADER_OBJECT_SPEC_VERSION >= 1)
 static size_t vkgen_size_VkVertexInputBindingDescription2EXT(void) { return sizeof(VkVertexInputBindingDescription2EXT); }
 static size_t vkgen_align_VkVertexInputBindingDescription2EXT(void) { return _Alignof(VkVertexInputBindingDescription2EXT); }
 static void vkgen_off_VkVertexInputBindingDescription2EXT(size_t *o) {

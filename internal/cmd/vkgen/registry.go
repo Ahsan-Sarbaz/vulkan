@@ -302,16 +302,16 @@ type featureSet struct {
 	// over struct members and command parameters.
 	typesUsed map[string]bool
 	// typeOrder is every required type in the order the features and
-	// extensions name it, core first, so a guard inherited through a struct
-	// member comes from the earliest declaration.
+	// extensions name it, core first.
 	typeOrder []string
-	// typeGuard is the C condition under which the installed headers declare a
-	// type: the feature macro for a core type, and for an extension type its
-	// macro plus the spec version the registry describes. The layout check
-	// compiles against whatever SDK is installed, and a vendored registry is
-	// routinely newer than any released one, so the check has to skip what the
-	// headers have never heard of rather than fail.
-	typeGuard map[string]string
+	// typeGuard is, for every required type, the C conditions under which the
+	// installed headers declare it by that name, one for each feature or
+	// extension whose <require> names it: the feature macro for a core type,
+	// and for an extension type its macro plus the spec version the registry
+	// describes. The layout check compiles against whatever SDK is installed,
+	// and a vendored registry is routinely newer than any released one, so the
+	// check has to skip what the headers have never heard of rather than fail.
+	typeGuard map[string][]string
 	versionOf map[string]string
 	// extensions is every extension generated in, in registry order.
 	extensions []string
@@ -335,7 +335,7 @@ func (r *registry) resolve(api string, maxVersion float64, wantExt []string, all
 	fs := &featureSet{
 		enumConsts: map[string][]constDef{},
 		typesUsed:  map[string]bool{},
-		typeGuard:  map[string]string{},
+		typeGuard:  map[string][]string{},
 		versionOf:  map[string]string{},
 	}
 	useType := func(name, guard string) {
@@ -343,8 +343,8 @@ func (r *registry) resolve(api string, maxVersion float64, wantExt []string, all
 			fs.typesUsed[name] = true
 			fs.typeOrder = append(fs.typeOrder, name)
 		}
-		if _, ok := fs.typeGuard[name]; !ok {
-			fs.typeGuard[name] = guard
+		if !slices.Contains(fs.typeGuard[name], guard) {
+			fs.typeGuard[name] = append(fs.typeGuard[name], guard)
 		}
 	}
 	cmdByName := map[string]xcommand{}
