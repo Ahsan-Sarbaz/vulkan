@@ -211,22 +211,39 @@ go test -tags vklayout .             # check every layout and bitfield against t
 ```
 
 The layout check needs cgo and the Vulkan headers, on Linux or macOS
-(`CGO_CFLAGS=-I...` if they are not in a default include path). Headers older
-than the vendored `vk.xml` work: each struct is compiled only under a core
-version, or an extension at the registry's spec version, whose `<require>`
-names that struct itself, so an older SDK skips what it does not declare and
-the test logs how many it skipped. A struct promoted to a new name waits for
-the extension that introduced the name, not the one its old name came from. The
-registry does not say at which revision of an extension a struct appeared, so
-an SDK that has an extension at an older revision skips all of its structs: the
-count is an upper bound on what the SDK lacks. Against Ubuntu 24.04's 1.3.275
-headers the check covers 902 structs and skips 555; against Debian 12's
-1.3.239, 757 and 700. Headers that match the registry skip none: CI fetches the
-Khronos Vulkan-Headers tag of the vendored version, checks that its
-`registry/vk.xml` is the vendored one and that nothing is skipped, and also
-runs the check against Ubuntu's own `libvulkan-dev`. Every platform's structs
-are checked on any machine: the window-system types are declared to C with the
-same sizes this binding gives them.
+(`CGO_CFLAGS=-I...` if they are not in a default include path). Every
+platform's structs are checked on any machine: the window-system types are
+declared to C with the same sizes this binding gives them.
+
+Headers older than the vendored `vk.xml` work, down to a floor. Each struct is
+compiled only under a `<require>` that names it: its core version, or its
+extension at the registry's spec version, and for an interaction block
+(`<require depends=...>`) the dependency too. An older SDK skips what it does
+not declare, and the test logs how many structs it skipped. A struct promoted
+to a new name waits for the extension that introduced the name, not the one its
+old name came from. A struct that no `<require>` names, reached only through an
+alias or as a member, would be checked only by headers at least as new as the
+registry; the vendored registry has none.
+
+This assumes that a version, or an extension's spec version, fixes the names
+its `<require>` lists. The registry keeps no history to check that against, and
+it has exceptions: `VkPipelineCacheHeaderVersionOne` joined core 1.0's list in
+1.2.184, and 1.3.215 renamed
+`VkPhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT` to its AMD name in
+place. Compiled against every Khronos Vulkan-Headers tag from v1.2.131 to
+v1.4.372, the check generated from the v1.4.366 registry compiles from v1.2.184
+on, except v1.3.214.
+
+The registry does not say at which revision of an extension a struct appeared,
+so an SDK with an extension at an older revision skips that extension's structs
+unless another `<require>` vouches for them: the logged count is an upper bound
+on what the SDK lacks. Generated from the v1.4.366 registry, the check covers
+902 structs and skips 555 against Ubuntu 24.04's 1.3.275 headers, and covers
+757 and skips 700 against Debian 12's 1.3.239. Headers that match the registry
+skip none. CI fetches the Khronos Vulkan-Headers tag of the vendored version,
+checks that its `registry/vk.xml` is the vendored one and that nothing is
+skipped, and also runs the check against Ubuntu 24.04's own `libvulkan-dev`,
+where it has to cover at least 850 structs.
 
 ## License
 
