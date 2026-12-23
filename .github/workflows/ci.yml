@@ -1,0 +1,192 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  # gofmt by the go.mod toolchain's gofmt, and staticcheck, as ccall's make
+  # check runs them.
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: gofmt
+        run: |
+          out=$("$(go env GOROOT)/bin/gofmt" -l .)
+          [ -z "$out" ] || { echo "::error::gofmt needed:"; echo "$out"; exit 1; }
+      - name: staticcheck
+        run: go run honnef.co/go/tools/cmd/staticcheck@v0.8.2 ./...
+      - name: the generated files are what vkgen writes
+        run: |
+          go generate ./...
+          git diff --exit-code || { echo "::error::go generate changes these files"; exit 1; }
+      - name: the binding against the registry
+        run: |
+          go run ./internal/check . amd64 > "$RUNNER_TEMP/dump.json"
+          python3 internal/check/check.py internal/cmd/vkgen/vk.xml "$RUNNER_TEMP/dump.json" procs.go
+
+  cross-vet:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: vet linux, darwin and windows on amd64 and arm64, without cgo
+        run: |
+          for os in linux darwin windows; do
+            for arch in amd64 arm64; do
+              echo "$os/$arch"
+              GOOS=$os GOARCH=$arch CGO_ENABLED=0 go vet ./...
+            done
+          done
+
+  # Mesa's lavapipe is a Vulkan driver that runs on the CPU, so there is a real
+  # loader and a real device here. The tests of them skip when there is none, so
+  # their PASS is checked.
+  linux:
+    name: linux (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: install lavapipe and the Vulkan loader
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y mesa-vulkan-drivers libvulkan1
+      - name: test with cgo
+        env:
+          CGO_ENABLED: "1"
+        run: |
+          go test -v ./... 2>&1 | tee cgo.log
+          for test in TestLoad TestRealDevice; do
+            grep -q "^--- PASS: $test (" cgo.log ||
+              { echo "::error::no '--- PASS: $test' with cgo, so it skipped or did not run"; exit 1; }
+          done
+      - name: test without cgo
+        env:
+          CGO_ENABLED: "0"
+        run: |
+          go test -v ./... 2>&1 | tee nocgo.log
+          for test in TestLoad TestRealDevice; do
+            grep -q "^--- PASS: $test (" nocgo.log ||
+              { echo "::error::no '--- PASS: $test' without cgo, so it skipped or did not run"; exit 1; }
+          done
+      - name: test with Go callbacks, and with the race detector
+        run: |
+          go test -tags vulkan_callbacks .
+          go test -race .
+          go test -race -tags vulkan_callbacks .
+      # The layout check compiles every struct, union and bitfield against the
+      # Khronos headers of the registry version vkgen generated from, so none
+      # is skipped as one an older SDK does not declare. The registry holds
+      # Vulkan's VK_HEADER_VERSION first and Vulkan SC's after it. The tag's
+      # own registry must be the vendored one, byte for byte.
+      - name: fetch the Vulkan headers of the vendored registry
+        run: |
+          xml=internal/cmd/vkgen/vk.xml
+          minor=$(sed -n 's|.*<name>VK_HEADER_VERSION_COMPLETE</name> <type>VK_MAKE_API_VERSION</type>(0, 1, \([0-9]*\), VK_HEADER_VERSION).*|\1|p' "$xml")
+          patch=$(grep -m1 '<name>VK_HEADER_VERSION</name>' "$xml" | sed 's|.*</name> \([0-9]*\)<.*|\1|')
+          git -c advice.detachedHead=false clone --quiet --depth 1 --branch "v1.$minor.$patch" \
+            https://github.com/KhronosGroup/Vulkan-Headers "$RUNNER_TEMP/Vulkan-Headers"
+          cmp "$xml" "$RUNNER_TEMP/Vulkan-Headers/registry/vk.xml" ||
+            { echo "::error::$xml is not Vulkan-Headers v1.$minor.$patch's registry/vk.xml"; exit 1; }
+      - name: layouts
+        env:
+          CGO_ENABLED: "1"
+        run: |
+          CGO_CFLAGS="-I$RUNNER_TEMP/Vulkan-Headers/include" go test -v -tags vklayout . 2>&1 | tee layout.log
+          for test in TestStructLayout TestBitfields; do
+            grep -q "^--- PASS: $test (" layout.log ||
+              { echo "::error::no '--- PASS: $test', so it skipped or did not run"; exit 1; }
+          done
+          grep -q '; skipped 0 this SDK does not declare$' layout.log ||
+            { echo "::error::the layout check skipped structs the headers should declare"; exit 1; }
+
+      - name: vet the benchmarks
+        env:
+          CGO_ENABLED: "1"
+        run: |
+          cd benchmarks
+          CGO_CFLAGS="-I$RUNNER_TEMP/Vulkan-Headers/include" go vet ./...
+
+  # The layout check against headers older than the vendored registry: Ubuntu
+  # 24.04's own libvulkan-dev, 1.3.275. A struct is compiled only where the
+  # headers should declare it, so this has to compile and pass, checking what
+  # that SDK has and logging how many structs it skipped.
+  layout-ubuntu-headers:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: install Ubuntu's Vulkan headers
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libvulkan-dev
+      # The compiler searches /usr/local/include before /usr/include, so ask it
+      # which vulkan_core.h it reads, with the flags cgo passes.
+      - name: the headers the compiler uses
+        run: |
+          hv=$(printf '#include <vulkan/vulkan_core.h>\nvkgen_hv VK_HEADER_VERSION\n' |
+            "$(go env CC)" $(go env CGO_CFLAGS) -I/usr/include -E -P -x c - | sed -n 's/^vkgen_hv //p')
+          [ -n "$hv" ] || { echo "::error::no VK_HEADER_VERSION from <vulkan/vulkan_core.h>"; exit 1; }
+          echo "::notice::the compiler's vulkan_core.h has VK_HEADER_VERSION $hv"
+      # Against 1.3.275 the check covers 902 structs. The floor leaves room for
+      # a newer registry to rename a few, and fails a check that quietly skips
+      # them all.
+      - name: layouts
+        env:
+          CGO_ENABLED: "1"
+        run: |
+          go test -v -tags vklayout . 2>&1 | tee layout.log
+          for test in TestStructLayout TestBitfields; do
+            grep -q "^--- PASS: $test (" layout.log ||
+              { echo "::error::no '--- PASS: $test' against Ubuntu's headers"; exit 1; }
+          done
+          line=$(grep -m1 ' this SDK does not declare$' layout.log) ||
+            { echo "::error::the layout check did not say how many structs it skipped"; exit 1; }
+          echo "::notice::Ubuntu's libvulkan-dev: ${line#*layout_test.go:*: }"
+          checked=$(sed -n 's/.*: checked \([0-9]*\) structs.*/\1/p' <<<"$line")
+          [ "${checked:-0}" -ge 850 ] ||
+            { echo "::error::checked ${checked:-no} structs against Ubuntu's headers, expected at least 850"; exit 1; }
+
+  test:
+    name: test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: vet
+        run: go vet ./...
+      - name: test
+        run: |
+          go test ./...
+          go test -tags vulkan_callbacks .
+          CGO_ENABLED=0 go test .
